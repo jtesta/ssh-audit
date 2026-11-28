@@ -125,9 +125,6 @@
         {
             "algorithm": "ecdh-sha2-nistp256",
             "notes": {
-                "fail": [
-                    "using elliptic curves that are suspected as being backdoored by the U.S. National Security Agency"
-                ],
                 "info": [
                     "available since OpenSSH 5.7, Dropbear SSH 2013.62"
                 ],
@@ -139,9 +136,6 @@
         {
             "algorithm": "ecdh-sha2-nistp384",
             "notes": {
-                "fail": [
-                    "using elliptic curves that are suspected as being backdoored by the U.S. National Security Agency"
-                ],
                 "info": [
                     "available since OpenSSH 5.7, Dropbear SSH 2013.62"
                 ],
@@ -153,9 +147,6 @@
         {
             "algorithm": "ecdh-sha2-nistp521",
             "notes": {
-                "fail": [
-                    "using elliptic curves that are suspected as being backdoored by the U.S. National Security Agency"
-                ],
                 "info": [
                     "available since OpenSSH 5.7, Dropbear SSH 2013.62"
                 ],
@@ -262,9 +253,6 @@
         {
             "algorithm": "ecdsa-sha2-nistp256",
             "notes": {
-                "fail": [
-                    "using elliptic curves that are suspected as being backdoored by the U.S. National Security Agency"
-                ],
                 "info": [
                     "available since OpenSSH 5.7, Dropbear SSH 2013.62"
                 ],
@@ -396,25 +384,9 @@
                     {
                         "name": "diffie-hellman-group14-sha1",
                         "notes": ""
-                    },
-                    {
-                        "name": "ecdh-sha2-nistp256",
-                        "notes": ""
-                    },
-                    {
-                        "name": "ecdh-sha2-nistp384",
-                        "notes": ""
-                    },
-                    {
-                        "name": "ecdh-sha2-nistp521",
-                        "notes": ""
                     }
                 ],
                 "key": [
-                    {
-                        "name": "ecdsa-sha2-nistp256",
-                        "notes": ""
-                    },
                     {
                         "name": "ssh-rsa",
                         "notes": ""
@@ -467,6 +439,24 @@
                     },
                     {
                         "name": "diffie-hellman-group18-sha512",
+                        "notes": ""
+                    },
+                    {
+                        "name": "ecdh-sha2-nistp256",
+                        "notes": ""
+                    },
+                    {
+                        "name": "ecdh-sha2-nistp384",
+                        "notes": ""
+                    },
+                    {
+                        "name": "ecdh-sha2-nistp521",
+                        "notes": ""
+                    }
+                ],
+                "key": [
+                    {
+                        "name": "ecdsa-sha2-nistp256",
                         "notes": ""
                     }
                 ],
