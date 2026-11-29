@@ -20,7 +20,8 @@ class TestAuditConf:
             'verbose': False,
             'level': 'info',
             'ipv4': False,
-            'ipv6': False
+            'ipv6': False,
+            'socks5_proxy': None
         }
         for k, v in kwargs.items():
             options[k] = v
@@ -32,6 +33,7 @@ class TestAuditConf:
         assert conf.level == options['level']
         assert conf.ipv4 == options['ipv4']
         assert conf.ipv6 == options['ipv6']
+        assert conf.socks5_proxy == options['socks5_proxy']
 
     def test_audit_conf_defaults(self):
         conf = self.AuditConf()
@@ -116,7 +118,7 @@ class TestAuditConf:
         with pytest.raises(SystemExit):
             conf = c(':22')
         conf = c('localhost')
-        self._test_conf(conf, host='localhost')
+        self._test_conf(conf, host='localhost', socks5_proxy=None)
         conf = c('github.com')
         self._test_conf(conf, host='github.com')
         conf = c('localhost:2222')
@@ -131,18 +133,28 @@ class TestAuditConf:
         self._test_conf(conf, host='2001:4860:4860::8888', port=2222)
         conf = c('-p 2222 2001:4860:4860::8888')
         self._test_conf(conf, host='2001:4860:4860::8888', port=2222)
-        with pytest.raises(ValueError):
+        with pytest.raises(SystemExit):
             conf = c('localhost:abc')
         with pytest.raises(SystemExit):
             conf = c('-p abc localhost')
-        with pytest.raises(ValueError):
+        with pytest.raises(SystemExit):
             conf = c('localhost:-22')
         with pytest.raises(SystemExit):
             conf = c('-p -22 localhost')
-        with pytest.raises(ValueError):
+        with pytest.raises(SystemExit):
             conf = c('localhost:99999')
         with pytest.raises(SystemExit):
             conf = c('-p 99999 localhost')
+        with pytest.raises(SystemExit):
+            conf = c('--socks5 x:x localhost')
+        with pytest.raises(SystemExit):
+            conf = c('--socks5 x:0 localhost')
+        with pytest.raises(SystemExit):
+            conf = c('--socks5 x localhost')
+        with pytest.raises(SystemExit):
+            conf = c('--socks5 0 localhost')
+        conf = c('--socks5 p:1234 localhost:2345')
+        self._test_conf(conf, host='localhost', port=2345, socks5_proxy='p:1234')
         conf = c('-4 localhost')
         self._test_conf(conf, host='localhost', ipv4=True, ipv6=False, ipvo=(4,))
         conf = c('-6 localhost')

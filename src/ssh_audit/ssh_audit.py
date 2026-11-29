@@ -932,7 +932,10 @@ def process_commandline(out: OutputBuffer, args: List[str]) -> 'AuditConf':  # p
     if aconf.client_audit is False and aconf.target_file is None:
         host = argument.host
         if oport is None:
-            host, port = Utils.parse_host_and_port(argument.host)
+            host, port, _err = Utils.parse_host_and_port(argument.host)
+            if _err != "":
+                out.fail(f"Failed to parse host and/or port: {_err}", write_now=True)
+                sys.exit(exitcodes.UNKNOWN_ERROR)
 
         if not host and aconf.target_file is None:
             out.fail("target host is not specified", write_now=True)
@@ -944,9 +947,9 @@ def process_commandline(out: OutputBuffer, args: List[str]) -> 'AuditConf':  # p
 
     # If an explicit port was set by the user, parse it.
     if oport is not None:
-        port = Utils.parse_int(oport)
-        if port < 1 or port > 65535:
-            out.fail("port must be greater than 0 and less than 65535: {}".format(oport), write_now=True)
+        _, port, _err = Utils.parse_host_and_port(f"x:{oport}")
+        if _err != "":
+            out.fail(f"port is invalid: {_err}", write_now=True)
             sys.exit(exitcodes.UNKNOWN_ERROR)
 
     aconf.host = host
@@ -963,6 +966,9 @@ def process_commandline(out: OutputBuffer, args: List[str]) -> 'AuditConf':  # p
                 print(SNAP_PERMISSIONS_ERROR)
             else:
                 print("Error: insufficient permissions: %s" % str(e))
+            sys.exit(exitcodes.UNKNOWN_ERROR)
+        except (OSError, UnicodeDecodeError) as e:
+            print(f"Error: {e}")
             sys.exit(exitcodes.UNKNOWN_ERROR)
 
         # Strip out whitespace from each line in target file, and skip empty lines.
@@ -1486,8 +1492,11 @@ def main() -> int:
         # Loop through each target in the list.  Entries can specify a port number to use, otherwise the value provided on the command line (--port=N) will be used by default (set to 22 if --port is not used).
         target_servers = []
         for _, target in enumerate(aconf.target_list):
-            host, port = Utils.parse_host_and_port(target, default_port=aconf.port)
-            target_servers.append((host, port))
+            host, port, _err = Utils.parse_host_and_port(target, default_port=aconf.port)
+            if _err == "":
+                target_servers.append((host, port))
+            else:
+                out.fail(f"Failed to parse host/port ({target}): {_err}. Skipping.", write_now=True)
 
         # A ranked list of return codes.  Those with higher indices will take precedence over lower ones.  For example, if three servers are scanned, yielding WARNING, GOOD, and UNKNOWN_ERROR, the overall result will be UNKNOWN_ERROR, since its index is the highest.  Errors have highest priority, followed by failures, then warnings.
         ranked_return_codes = [exitcodes.GOOD, exitcodes.WARNING, exitcodes.FAILURE, exitcodes.CONNECTION_ERROR, exitcodes.UNKNOWN_ERROR]

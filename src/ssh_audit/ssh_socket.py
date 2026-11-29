@@ -212,7 +212,10 @@ class SSH_Socket(ReadBuf, WriteBuf):
             return buf
 
         # Parse the "host:port" string into its parts.
-        proxy_host, proxy_port = Utils.parse_host_and_port(self.__socks5_proxy) if self.__socks5_proxy is not None else ("", 0)
+        proxy_host, proxy_port, err = Utils.parse_host_and_port(self.__socks5_proxy) if self.__socks5_proxy is not None else ("", 0, "Internal error: _connect_via_socks5() called with no SOCKS5 configuration!")
+
+        if err != "":
+            raise socket.error(f"Failed to parse proxy host/port: {err}")
 
         self.__outputbuffer.d("Connecting to SOCKS5 proxy %s:%d..." % (proxy_host, proxy_port), write_now=True)
         s = socket.create_connection((proxy_host, proxy_port), timeout=self.__timeout)

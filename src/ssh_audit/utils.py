@@ -129,29 +129,43 @@ class Utils:
             return -1.0
 
     @staticmethod
-    def parse_host_and_port(host_and_port: str, default_port: int = 22) -> Tuple[str, int]:
-        '''Parses a string into a tuple of its host and port.  The port is 0 if not specified.'''
+    def parse_host_and_port(host_and_port: str, default_port: int = 22) -> Tuple[str, int, str]:
+        '''Parses a string into a tuple of its host and port. Upon error, returns an error string in the third tuple.'''
         host = host_and_port
         port = default_port
+        err = ""
 
         # If we have a UNIX socket path, do no further processing.
         if host.startswith("unix://"):
-            return host, 1
+            return host, 1, ""
 
         mx = re.match(r'^\[([^\]]+)\](?::(\d+))?$', host_and_port)
         if mx is not None:
             host = mx.group(1)
             port_str = mx.group(2)
             if port_str is not None:
-                port = int(port_str)
+                try:
+                    port = int(port_str)
+                except ValueError:
+                    err = f"Failed to parse port: {port_str}"
         else:
             s = host_and_port.split(':')
             if len(s) == 2:
                 host = s[0]
-                if len(s[1]) > 0:
+                try:
                     port = int(s[1])
+                except ValueError:
+                    err = f"Failed to parse port: {s[1]}"
 
-        return host, port
+        # Ensure we have a valid hostname.
+        if len(host) == 0:
+            err = "Hostname must not be empty."
+
+        # Ensure that the port is within the valid range.
+        if port < 1 or port > 65535:
+            err = f"Port must be between 1 and 65535: {port}"
+
+        return host, port, err
 
     @staticmethod
     def is_ipv4_address(address: str) -> bool:

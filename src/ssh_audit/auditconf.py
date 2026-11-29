@@ -189,9 +189,9 @@ class AuditConf:
         elif name == "socks5_proxy":
             valid = True
             if isinstance(value, str):
-                host, port = Utils.parse_host_and_port(value, 0)
-                if len(host) == 0 or port <= 0 or port >= 65535:
-                    raise ValueError("SOCKS5 host must be in host:port format.")
+                _, _, err = Utils.parse_host_and_port(value, 0)
+                if err != "":
+                    raise ValueError(f"SOCKS5 host must be in host:port format: {err}")
 
         if valid:
             object.__setattr__(self, name, value)
