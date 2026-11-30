@@ -715,7 +715,7 @@ def list_policies(out: OutputBuffer, verbose: bool) -> None:
     out.write()
 
 
-def make_policy(aconf: AuditConf, banner: Optional['Banner'], kex: Optional['SSH2_Kex'], client_host: Optional[str]) -> None:
+def make_policy(out: OutputBuffer, aconf: AuditConf, banner: Optional['Banner'], kex: Optional['SSH2_Kex'], client_host: Optional[str]) -> None:
 
     # Set the source of this policy to the server host if this is a server audit, otherwise set it to the client address.
     source: Optional[str] = aconf.host
@@ -743,11 +743,13 @@ def make_policy(aconf: AuditConf, banner: Optional['Banner'], kex: Optional['SSH
             sys.exit(exitcodes.UNKNOWN_ERROR)
         else:
             err = "Error: insufficient permissions: %s" % str(e)
+    except OSError as e:
+        err = f"Error: {e}"
 
     if succeeded:
-        print("Wrote policy to %s.  Customize as necessary, then run a policy scan with -P option." % aconf.policy_file)
+        out.good(f"Wrote policy to {aconf.policy_file}.  Customize as necessary, then run a policy scan with -P option.")
     else:
-        print(err)
+        out.fail(err, write_now=True)
 
 
 def process_commandline(out: OutputBuffer, args: List[str]) -> 'AuditConf':  # pylint: disable=too-many-statements
@@ -1256,7 +1258,7 @@ def audit(out: OutputBuffer, aconf: AuditConf, print_target: bool = False) -> in
 
     # A new policy should be made from this scan.
     elif (aconf.policy is None) and (aconf.make_policy is True):
-        make_policy(aconf, banner, kex, s.client_host)
+        make_policy(out, aconf, banner, kex, s.client_host)
 
     else:
         raise RuntimeError('Internal error while handling output: %r %r' % (aconf.policy is None, aconf.make_policy))
