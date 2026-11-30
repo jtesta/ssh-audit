@@ -390,10 +390,13 @@ class SSH_Socket(ReadBuf, WriteBuf):
             padding_length = self.read_byte()
             header.write_byte(padding_length)
             payload_length = packet_length - padding_length - 1
+            if payload_length < 1:
+                self.__outputbuffer.fail(f"[exception] invalid payload length: {payload_length}").write()
+                return -1, b""
             check_size = 4 + 1 + payload_length + padding_length
             if check_size % self.__block_size != 0:
                 self.__outputbuffer.fail('[exception] invalid ssh packet (block size)').write()
-                sys.exit(exitcodes.CONNECTION_ERROR)
+                return -1, b""
             self.ensure_read(payload_length)
             payload = self.read(payload_length)
             header.write(payload)
