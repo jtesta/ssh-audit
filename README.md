@@ -134,7 +134,7 @@ optional arguments:
                         targets (-T/--targets) (default: 32)
 ```
 * if both IPv4 and IPv6 are used, order of precedence can be set by using either `-46` or `-64`.
-* batch flag `-b` will output sections without header and without empty lines (implies verbose flag).
+* batch flag `-b` will output sections without header and without empty lines; produces grepable output.
 * verbose flag `-v` will prefix each line with section type and algorithm name.
 * an exit code of 0 is returned when all algorithms are considered secure (for a standard audit), or when a policy check passes (for a policy audit).
 
