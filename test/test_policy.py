@@ -558,3 +558,21 @@ macs = mac_alg1, mac_alg2, mac_alg3'''
         assert ret is True
         assert len(errors) == 0
         assert error_str == ""
+
+
+    def test_policy_handle_banner_equal_sign_parsing(self):
+        '''Ensures that banners with equal signs are parsed correctly.'''
+
+        policy_data = '''name = "Test Policy"
+version = 1
+banner = "This=Is=The=Banner="
+host keys = key_alg1, key_alg2
+key exchanges = kex_alg1, kex_alg2
+ciphers = cipher_alg1, cipher_alg2, cipher_alg3
+macs = mac_alg1, mac_alg2, mac_alg3'''
+
+        policy = self.Policy(policy_data=policy_data)
+        ret, errors, error_str = policy.evaluate("This=Is=The=Banner=", self._get_kex())
+        assert ret is True
+        assert len(errors) == 0
+        assert error_str == ""
