@@ -90,7 +90,9 @@ class DHEat:
         "ecdh-sha2-nistp256",             # Implemented in OpenSSH.
         "ecdh-sha2-nistp384",             # Implemented in OpenSSH.
         "ecdh-sha2-nistp521",             # Implemented in OpenSSH.
+        "sntrup761x25519-sha512",         # Implemented in OpenSSH.
         "sntrup761x25519-sha512@openssh.com",  # Implemented in OpenSSH.
+        "mlkem768x25519-sha256",          # Implemented in OpenSSH.
     ]
 
     # Dictionary of key exchanges mapped to their modulus size.
@@ -118,11 +120,13 @@ class DHEat:
         "ecdh-sha2-nistp256": (64 * 8),
         "ecdh-sha2-nistp384": (96 * 8),
         "ecdh-sha2-nistp521": (132 * 8),
+        "sntrup761x25519-sha512": (1189 * 8),
         "sntrup761x25519-sha512@openssh.com": (1189 * 8),
+        "mlkem768x25519-sha256": (1215 * 8),
     }
 
     # List of DH algorithms that have been validated by the maintainer.  There is quite the long list of DH algorithms available (see above), and testing them all would require a lot of time as many are not implemented in OpenSSH.  So perhaps the community can help with testing...
-    tested_algs = ["diffie-hellman-group18-sha512", "diffie-hellman-group16-sha512", "diffie-hellman-group-exchange-sha256", "ecdh-sha2-nistp256", "ecdh-sha2-nistp384", "ecdh-sha2-nistp521", "curve25519-sha256", "curve25519-sha256@libssh.org", "sntrup761x25519-sha512@openssh.com"]
+    tested_algs = ["diffie-hellman-group18-sha512", "diffie-hellman-group16-sha512", "diffie-hellman-group-exchange-sha256", "ecdh-sha2-nistp256", "ecdh-sha2-nistp384", "ecdh-sha2-nistp521", "curve25519-sha256", "curve25519-sha256@libssh.org", "sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com", "mlkem768x25519-sha256"]
 
     # If a DH algorithm is used that is not in the tested_algs list, above, then write this notice to the user.
     untested_alg_notice = "{color_start:s}NOTE:{color_end:s} the target DH algorithm ({dh_alg:s}) has not been tested by the maintainer.  If you can verify that the server's CPU is fully utilized, please copy/paste this output to jtesta@positronsecurity.com."
@@ -132,11 +136,14 @@ class DHEat:
     HARDCODED_NISTP384 = b"\x04\x94\xd9\xd2\x49\xac\xb6\x23\x59\x47\x32\x50\x5f\xaf\x55\x6e\x7a\x4a\x00\x82\xd9\xb1\x4c\xe4\x61\x05\x70\x91\x99\x19\xbe\x84\x2d\x3a\x74\x7c\xd8\xd1\xc1\x1a\x5c\xbf\xd3\x33\xcb\x25\x51\x1c\x66\x76\x53\x04\x92\x4f\xb3\x1f\x9b\x19\xba\x6b\x1a\xe2\x91\x04\xc6\x4c\x9c\xec\xa9\x43\xd0\x2e\x08\x4b\x2a\x50\xcf\x31\x46\xb3\x6c\x29\xd0\xf1\x26\x9e\x57\x17\xe1\xf8\x29\xce\xb5\x9a\x96\x2b\x94"
     HARDCODED_NISTP521 = b"\x04\x00\x51\xb7\xf4\x51\x54\x7c\x60\xd9\xe8\x90\x8f\x40\xcd\x05\x7e\x75\xcf\xfc\x3b\xe8\xa6\x45\x8b\xe3\xb5\x99\x75\xf6\x42\xef\x34\x5a\x9a\x86\x90\x43\x52\x62\x49\xd9\x62\x50\xc0\xb7\xdd\xe0\x34\x2e\x25\x3f\x3e\x1f\x19\xdd\xf5\xc9\x11\xe4\x6f\xd0\xe2\x59\x86\xc3\x7b\x01\xd3\xf7\x5a\x28\x72\x73\x3c\x7e\x4d\x8f\x08\x2a\x70\x94\x93\x83\xe2\xed\xf2\xd6\xf6\x3e\x63\xb8\xb9\xaa\x83\x2a\xd3\x96\xca\xde\x38\x62\x19\x1e\x84\x84\xad\xfe\x06\xfc\x2b\xb2\x1b\x79\x63\xfc\x1e\x6d\x85\x14\xba\x3c\x64\xd9\x64\x75\xd5\x74\xcb\x5b\x3d\xc3\x9f"
 
+    # Translation table that clears bits 3 and 7 of each byte so every 12-bit coefficient decoded from the first 1,152 bytes of an ML-KEM-768 encapsulation key is < q (3329), as required by FIPS 203 Section 7.2.
+    MLKEM768_BYTE_TABLE = bytes(b & 0x77 for b in range(256))
+
     # Algorithms that must use hard-coded e values.
     HARDCODED_ALGS = ["ecdh-sha2-nistp256", "ecdh-sha2-nistp384", "ecdh-sha2-nistp521"]
 
     # Post-quantum algorithms matched with traditional crypto.
-    COMPLEX_PQ_ALGS = ["sntrup761x25519-sha512@openssh.com"]
+    COMPLEX_PQ_ALGS = ["sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com", "mlkem768x25519-sha256"]
 
     CLEAR = ""
     BLUEB = ""
@@ -615,6 +622,9 @@ class DHEat:
             e = DHEat.HARDCODED_NISTP384
         elif chosen_alg == "ecdh-sha2-nistp521":
             e = DHEat.HARDCODED_NISTP521
+        elif (chosen_alg == "mlkem768x25519-sha256") and (not self.user_set_e_len):
+            # FIPS 203 Section 7.2 requires all 12-bit coefficients in the 1,152-byte t-vector to be < 3329, followed by a 32-byte rho seed and 32-byte X25519 public key (1,216 bytes total).
+            e = os.urandom(1152).translate(DHEat.MLKEM768_BYTE_TABLE) + os.urandom(64)
         else:
             e = b"\x00" + int.to_bytes(random.randint(0, max_msb), length=1, byteorder="big") + os.urandom(self.e_rand_len)
 
