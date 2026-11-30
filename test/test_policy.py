@@ -538,3 +538,23 @@ macs = mac_alg2, mac_alg1, mac_alg3, mac_alg0'''
         assert ret is False
         assert len(errors) == 1
         assert error_str.find("Key exchanges did not match.") != -1
+
+
+    def test_policy_hostkey_subset_with_optional_hostkeys(self):
+        '''Ensures that when allow_hostkey_subset_and_reordering is set, and an optional host key is defined by the policy and presented by the server, evaluation is still True.'''
+
+        # Server returns host keys ['key_alg1', 'key_alg2']. We set allow_hostkey_subset_and_reordering, make key_alg1 required, and key_alg2 optional. This should pass.
+        policy_data = '''name = "Test Policy"
+version = 1
+allow_hostkey_subset_and_reordering = true
+optional host keys = key_alg2
+host keys = key_alg1
+key exchanges = kex_alg1, kex_alg2
+ciphers = cipher_alg1, cipher_alg2, cipher_alg3
+macs = mac_alg1, mac_alg2, mac_alg3'''
+
+        policy = self.Policy(policy_data=policy_data)
+        ret, errors, error_str = policy.evaluate('SSH Server 1.0', self._get_kex())
+        assert ret is True
+        assert len(errors) == 0
+        assert error_str == ""

@@ -261,6 +261,7 @@ For convenience, a web front-end on top of the command-line tool is available at
  - Mark `mlkem768x25519-sha256`, `sntrup761x25519-sha512`, and `sntrup761x25519-sha512@openssh.com` as supported by Dropbear 2025.87.
  - Added `-V`/`--version` flag to print version and terminate; credit [Christian Krause](https://github.com/wookietreiber).
  - Added `mlkem768x25519-sha256` and `sntrup761x25519-sha512` to default kex list for client tests to resolve warning message; credit [Denny Page](https://github.com/dennypage).
+ - Fixed policy evaluation when `allow_hostkey_subset_and_reordering` is set along with optional host keys, and the server returns one of those optional keys; partial credit [liangzaihuanyv](https://github.com/liangzaihuanyv).
  - Added 3 new host keys: `ssh-mldsa44-ed25519`, `ssh-mldsa87-p384`, `ssh-mldsa44-ed25519-cert`.
 
 ### v3.9.0 (2026-07-04)
