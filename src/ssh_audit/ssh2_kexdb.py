@@ -202,7 +202,7 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'm383-sha384@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
             'm511-sha512@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
             'mlkem768x25519-sha256': [['9.9,d2025.87'], [], [], [INFO_DEFAULT_OPENSSH_KEX_100, INFO_HYBRID_PQ_X25519_KEX, INFO_NIST_PQC_LEVEL_3]],
-            'mlkem768nistp256-sha256': [[], [], [], [INFO_HYBRID_PQ_NISTP_KEX, INFO_NIST_PQC_LEVEL_3]],
+            'mlkem768nistp256-sha256': [['10.5'], [], [], [INFO_HYBRID_PQ_NISTP_KEX, INFO_NIST_PQC_LEVEL_3]],  # Not documented in OpenSSH 10.5 release notes, but see: https://github.com/openssh/openssh-portable/blob/V_10_5/kex.h#L61
             'mlkem1024nistp384-sha384': [[], [], [], [INFO_HYBRID_PQ_NISTP_KEX, INFO_NIST_PQC_LEVEL_5]],
             'rsa1024-sha1': [[], [FAIL_1024BIT_MODULUS, FAIL_SHA1], [WARN_NOT_PQ_SAFE]],
             'rsa2048-sha256': [[], [], [WARN_2048BIT_MODULUS, WARN_NOT_PQ_SAFE]],
