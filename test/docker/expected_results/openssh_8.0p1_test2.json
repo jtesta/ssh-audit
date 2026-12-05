@@ -204,6 +204,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 6.5, Dropbear SSH 2020.79"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -214,6 +217,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 6.5"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         }
@@ -346,20 +352,6 @@
                 ]
             }
         },
-        "informational": {
-            "add": {
-                "key": [
-                    {
-                        "name": "rsa-sha2-256",
-                        "notes": ""
-                    },
-                    {
-                        "name": "rsa-sha2-512",
-                        "notes": ""
-                    }
-                ]
-            }
-        },
         "warning": {
             "chg": {
                 "kex": [
@@ -407,6 +399,16 @@
                     },
                     {
                         "name": "ecdh-sha2-nistp521",
+                        "notes": ""
+                    }
+                ],
+                "key": [
+                    {
+                        "name": "ssh-ed25519",
+                        "notes": ""
+                    },
+                    {
+                        "name": "ssh-ed25519-cert-v01@openssh.com",
                         "notes": ""
                     }
                 ],

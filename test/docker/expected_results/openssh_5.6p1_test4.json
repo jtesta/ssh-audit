@@ -250,6 +250,9 @@
                 "info": [
                     "deprecated in OpenSSH 8.8: https://www.openssh.com/txt/release-8.8",
                     "available since OpenSSH 2.5.0, Dropbear SSH 0.28"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -266,6 +269,9 @@
                 "info": [
                     "deprecated in OpenSSH 8.8: https://www.openssh.com/txt/release-8.8",
                     "available since OpenSSH 5.6"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         }

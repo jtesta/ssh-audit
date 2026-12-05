@@ -122,6 +122,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 6.5, Dropbear SSH 2020.79"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         }
@@ -153,20 +156,6 @@
         }
     ],
     "recommendations": {
-        "informational": {
-            "add": {
-                "key": [
-                    {
-                        "name": "rsa-sha2-256",
-                        "notes": ""
-                    },
-                    {
-                        "name": "rsa-sha2-512",
-                        "notes": ""
-                    }
-                ]
-            }
-        },
         "warning": {
             "chg": {
                 "kex": [
@@ -190,6 +179,12 @@
                     },
                     {
                         "name": "curve25519-sha256@libssh.org",
+                        "notes": ""
+                    }
+                ],
+                "key": [
+                    {
+                        "name": "ssh-ed25519",
                         "notes": ""
                     }
                 ]

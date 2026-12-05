@@ -33,8 +33,10 @@
                                             `- [info] available since OpenSSH 3.9, Dropbear SSH 0.53
 
 [0;36m# host-key algorithms[0m
-[0;32m(key) ssh-ed25519                           -- [info] available since OpenSSH 6.5, Dropbear SSH 2020.79[0m
-[0;32m(key) ssh-ed25519-cert-v01@openssh.com (256-bit cert/256-bit ssh-ed25519 CA) -- [info] available since OpenSSH 6.5[0m
+[0;33m(key) ssh-ed25519                           -- [warn] does not provide protection against post-quantum attacks[0m
+                                            `- [info] available since OpenSSH 6.5, Dropbear SSH 2020.79
+[0;33m(key) ssh-ed25519-cert-v01@openssh.com (256-bit cert/256-bit ssh-ed25519 CA) -- [warn] does not provide protection against post-quantum attacks[0m
+                                                                             `- [info] available since OpenSSH 6.5
 
 [0;36m# encryption algorithms (ciphers)[0m
 [0;33m(enc) chacha20-poly1305@openssh.com         -- [warn] vulnerable to the Terrapin attack (CVE-2023-48795), allowing message prefix truncation[0m
@@ -74,8 +76,6 @@
 [0;31m(rec) -diffie-hellman-group14-sha1          -- kex algorithm to remove [0m
 [0;31m(rec) -hmac-sha1                            -- mac algorithm to remove [0m
 [0;31m(rec) -hmac-sha1-etm@openssh.com            -- mac algorithm to remove [0m
-[0;32m(rec) +rsa-sha2-256                         -- key algorithm to append [0m
-[0;32m(rec) +rsa-sha2-512                         -- key algorithm to append [0m
 [0;33m(rec) !diffie-hellman-group-exchange-sha256 -- kex algorithm to change (increase modulus size to 3072 bits or larger) [0m
 [0;33m(rec) -chacha20-poly1305@openssh.com        -- enc algorithm to remove [0m
 [0;33m(rec) -curve25519-sha256                    -- kex algorithm to remove [0m
@@ -88,6 +88,8 @@
 [0;33m(rec) -ecdh-sha2-nistp521                   -- kex algorithm to remove [0m
 [0;33m(rec) -hmac-sha2-256                        -- mac algorithm to remove [0m
 [0;33m(rec) -hmac-sha2-512                        -- mac algorithm to remove [0m
+[0;33m(rec) -ssh-ed25519                          -- key algorithm to remove [0m
+[0;33m(rec) -ssh-ed25519-cert-v01@openssh.com     -- key algorithm to remove [0m
 [0;33m(rec) -umac-128@openssh.com                 -- mac algorithm to remove [0m
 [0;33m(rec) -umac-64-etm@openssh.com              -- mac algorithm to remove [0m
 [0;33m(rec) -umac-64@openssh.com                  -- mac algorithm to remove [0m

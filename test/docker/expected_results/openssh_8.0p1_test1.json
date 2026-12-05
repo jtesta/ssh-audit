@@ -225,6 +225,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 7.2"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -234,6 +237,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 7.2, Dropbear SSH 2020.79"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -247,6 +253,9 @@
                 "info": [
                     "deprecated in OpenSSH 8.8: https://www.openssh.com/txt/release-8.8",
                     "available since OpenSSH 2.5.0, Dropbear SSH 0.28"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -257,7 +266,8 @@
                     "available since OpenSSH 5.7, Dropbear SSH 2013.62"
                 ],
                 "warn": [
-                    "using weak random number generator could reveal the key"
+                    "using weak random number generator could reveal the key",
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -266,6 +276,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 6.5, Dropbear SSH 2020.79"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         }
@@ -411,6 +424,16 @@
                         "name": "diffie-hellman-group-exchange-sha256",
                         "notes": "increase modulus size to 3072 bits or larger"
                     }
+                ],
+                "key": [
+                    {
+                        "name": "rsa-sha2-256",
+                        "notes": "increase modulus size to 3072 bits or larger"
+                    },
+                    {
+                        "name": "rsa-sha2-512",
+                        "notes": "increase modulus size to 3072 bits or larger"
+                    }
                 ]
             },
             "del": {
@@ -457,6 +480,10 @@
                 "key": [
                     {
                         "name": "ecdsa-sha2-nistp256",
+                        "notes": ""
+                    },
+                    {
+                        "name": "ssh-ed25519",
                         "notes": ""
                     }
                 ],

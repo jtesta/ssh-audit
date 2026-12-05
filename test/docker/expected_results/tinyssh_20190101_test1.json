@@ -80,6 +80,9 @@
             "notes": {
                 "info": [
                     "available since OpenSSH 6.5, Dropbear SSH 2020.79"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         }

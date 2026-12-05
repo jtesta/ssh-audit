@@ -212,7 +212,8 @@
                     "available since OpenSSH 5.7, Dropbear SSH 2013.62"
                 ],
                 "warn": [
-                    "using weak random number generator could reveal the key"
+                    "using weak random number generator could reveal the key",
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -227,6 +228,9 @@
                 "info": [
                     "deprecated in OpenSSH 8.8: https://www.openssh.com/txt/release-8.8",
                     "available since OpenSSH 2.5.0, Dropbear SSH 0.28"
+                ],
+                "warn": [
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         },
@@ -241,7 +245,8 @@
                     "available since OpenSSH 2.1.0, Dropbear SSH 0.28"
                 ],
                 "warn": [
-                    "using weak random number generator could reveal the key"
+                    "using weak random number generator could reveal the key",
+                    "does not provide protection against post-quantum attacks"
                 ]
             }
         }

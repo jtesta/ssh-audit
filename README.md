@@ -255,6 +255,8 @@ For convenience, a web front-end on top of the command-line tool is available at
 
 ### v3.9.1-dev
  - **BIG NEWS:** Researchers at Anthropic [have discovered the source of the NIST P-curve parameters!](https://www.anthropic.com/research/ecdsa-curve-origins) For almost 30 years, the origin of these parameters have been undefined, which cast doubt on the security of these well-used curves. Some (including me) believed it was plausible that the mystery curve parameters were chosen as part of an intentional back door planted by the U.S. National Security Agency (NSA). While the NSA was indeed involved with the design of these curves, these new results from Anthropic prove that an intentional back door was never planted! This is great news for all of us in the security community! As for ssh-audit, it will no longer flag the P-curves as security failures. Being designed in the late 1990's, they are not post-quantum (PQ) safe, so on their own they will trigger PQ warnings. However in hybrid constructions, they will be considered good. 🥳
+ - Added warnings to all host keys that are not PQ-safe.
+ - Added warnings when a PQ algorithm is used on its own (i.e.: not in a hybrid combination with classical cryptography).
  - Added support for Python 3.15.
  - Fixed a perhaps rare crash when performing connection rate tests during standard audits.
  - No longer mark `kexguess2@matt.ucc.asn.au` (pseudo-kex used by Dropbear) as not PQ-safe.
