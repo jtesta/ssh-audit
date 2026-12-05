@@ -73,6 +73,7 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
     INFO_NEVER_IMPLEMENTED_IN_OPENSSH = 'despite the @openssh.com tag, this was never implemented in OpenSSH'
     INFO_HYBRID_PQ_X25519_KEX = 'hybrid key exchange based on post-quantum resistant algorithm and proven conventional X25519 algorithm'
     INFO_HYBRID_PQ_NISTP_KEX = 'hybrid key exchange based on post-quantum resistant algorithm and proven NIST P-curve'
+    INFO_HYBRID_PQ_KEY = 'hybrid post-quantum resistant host key algorithm'
     INFO_REMOVED_IN_OPENSSH61 = 'removed since OpenSSH 6.1, removed from specification'
     INFO_REMOVED_IN_OPENSSH69 = 'removed in OpenSSH 6.9: https://www.openssh.com/txt/release-6.9'
     INFO_REMOVED_IN_OPENSSH70 = 'removed in OpenSSH 7.0: https://www.openssh.com/txt/release-7.0'
@@ -272,12 +273,13 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'ssh-mldsa-65': [[], [], [], [INFO_NIST_PQC_LEVEL_3]],
             'ssh-mldsa-87': [[], [], [], [INFO_NIST_PQC_LEVEL_5]],
             'ssh-mldsa44': [[], [], [], [INFO_NIST_PQC_LEVEL_2]],
-            'ssh-mldsa44-ed25519@openssh.com': [['10.4', '10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_REMOVED_IN_OPENSSH106]],
-            'ssh-mldsa44-ed25519': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2]],
-            'ssh-mldsa44-ed25519-cert': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2]],
+            'ssh-mldsa44-ed25519@openssh.com': [['10.4', '10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_REMOVED_IN_OPENSSH106, INFO_HYBRID_PQ_KEY]],
+            'ssh-mldsa44-ed25519': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
+            'ssh-mldsa44-ed25519-cert': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
             'ssh-mldsa65': [[], [], [], [INFO_NIST_PQC_LEVEL_3]],
             'ssh-mldsa87': [[], [], [], [INFO_NIST_PQC_LEVEL_5]],
-            'ssh-mldsa87-p384': [[], [], [], [INFO_NIST_PQC_LEVEL_5]],
+            'ssh-mldsa87-p384': [['10.7'], [], [], [INFO_NIST_PQC_LEVEL_5, INFO_HYBRID_PQ_KEY]],  # OpenSSH v10.7 is not yet released as of this writing, but developers confirmed this algorithm has been merged.
+            'ssh-mldsa87-p384-cert': [['10.7'], [], [], [INFO_NIST_PQC_LEVEL_5, INFO_HYBRID_PQ_KEY]],  # OpenSSH v10.7 is not yet released as of this writing, but developers confirmed this algorithm has been merged.
             'ssh-rsa1': [[], [FAIL_SHA1]],
             'ssh-rsa': [['2.5.0,d0.28,l10.2'], [FAIL_SHA1], [], [INFO_DEPRECATED_IN_OPENSSH88]],
             'ssh-rsa-cert-v00@openssh.com': [['5.4', '6.9'], [FAIL_SHA1], [], [INFO_REMOVED_IN_OPENSSH70]],
