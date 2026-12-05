@@ -171,10 +171,26 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'ecdh-sha2-wiRIU8TKjMZ418sMqlqtvQ==': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],  # sect283k1
             'ecdh-sha2-zD/b3hu/71952ArpUG4OjQ==': [[], [FAIL_UNPROVEN, FAIL_SMALL_ECC_MODULUS], [WARN_NOT_PQ_SAFE]],  # sect233k1
             'ecmqv-sha2': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
+            'kexAlgoCurve25519SHA256': [[], [], [WARN_NOT_PQ_SAFE]],
+            'kexAlgoDH14SHA1': [[], [FAIL_SHA1], [WARN_2048BIT_MODULUS, WARN_NOT_PQ_SAFE]],
+            'kexAlgoDH1SHA1': [[], [FAIL_1024BIT_MODULUS, FAIL_LOGJAM_ATTACK, FAIL_SHA1], [WARN_NOT_PQ_SAFE]],
+            'kexAlgoECDH256': [[], [], [WARN_NOT_PQ_SAFE]],
+            'kexAlgoECDH384': [[], [], [WARN_NOT_PQ_SAFE]],
+            'kexAlgoECDH521': [[], [], [WARN_NOT_PQ_SAFE]],
+            'm383-sha384@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
+            'm511-sha512@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
+            'rsa1024-sha1': [[], [FAIL_1024BIT_MODULUS, FAIL_SHA1], [WARN_NOT_PQ_SAFE]],
+            'rsa2048-sha256': [[], [], [WARN_2048BIT_MODULUS, WARN_NOT_PQ_SAFE]],
+            'sm2kep-sha2-nistp256': [[], [FAIL_UNTRUSTED], [WARN_NOT_PQ_SAFE]],
+            'x25519-kyber-512r3-sha256-d00@amazon.com': [[], [], [WARN_EXPERIMENTAL]],
+            'x25519-kyber512-sha512@aws.amazon.com': [[], [], [WARN_EXPERIMENTAL]],
+
+            # Pseudo-kex algorithms:
             'ext-info-c': [['7.2'], [], [], [INFO_EXTENSION_NEGOTIATION]],  # Extension negotiation (RFC 8308)
             'ext-info-s': [['9.6'], [], [], [INFO_EXTENSION_NEGOTIATION]],  # Extension negotiation (RFC 8308)
             'kex-strict-c-v00@openssh.com': [[], [], [], [INFO_STRICT_KEX]],  # Strict KEX marker (countermeasure for CVE-2023-48795).
             'kex-strict-s-v00@openssh.com': [[], [], [], [INFO_STRICT_KEX]],  # Strict KEX marker (countermeasure for CVE-2023-48795).
+            'kexguess2@matt.ucc.asn.au': [['d2013.57'], [], [], [INFO_KEXGUESS2]],
 
             # The GSS kex algorithms get special wildcard handling, since they include variable base64 data after their standard prefixes.
             'gss-13.3.132.0.10-sha256-*': [[], [FAIL_UNKNOWN], [WARN_NOT_PQ_SAFE]],
@@ -193,26 +209,14 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'gss-nistp384-sha256-*': [[], [], [WARN_NOT_PQ_SAFE]],
             'gss-nistp384-sha384-*': [[], [], [WARN_NOT_PQ_SAFE]],
             'gss-nistp521-sha512-*': [[], [], [WARN_NOT_PQ_SAFE]],
-            'kexAlgoCurve25519SHA256': [[], [], [WARN_NOT_PQ_SAFE]],
-            'kexAlgoDH14SHA1': [[], [FAIL_SHA1], [WARN_2048BIT_MODULUS, WARN_NOT_PQ_SAFE]],
-            'kexAlgoDH1SHA1': [[], [FAIL_1024BIT_MODULUS, FAIL_LOGJAM_ATTACK, FAIL_SHA1], [WARN_NOT_PQ_SAFE]],
-            'kexAlgoECDH256': [[], [], [WARN_NOT_PQ_SAFE]],
-            'kexAlgoECDH384': [[], [], [WARN_NOT_PQ_SAFE]],
-            'kexAlgoECDH521': [[], [], [WARN_NOT_PQ_SAFE]],
-            'kexguess2@matt.ucc.asn.au': [['d2013.57'], [], [], [INFO_KEXGUESS2]],
-            'm383-sha384@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
-            'm511-sha512@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
+
+            # Post-quantum safe algorithms:
             'mlkem768x25519-sha256': [['9.9,d2025.87'], [], [], [INFO_DEFAULT_OPENSSH_KEX_100, INFO_HYBRID_PQ_X25519_KEX, INFO_NIST_PQC_LEVEL_3]],
             'mlkem768nistp256-sha256': [['10.5'], [], [], [INFO_HYBRID_PQ_NISTP_KEX, INFO_NIST_PQC_LEVEL_3]],  # Not documented in OpenSSH 10.5 release notes, but see: https://github.com/openssh/openssh-portable/blob/V_10_5/kex.h#L61
             'mlkem1024nistp384-sha384': [[], [], [], [INFO_HYBRID_PQ_NISTP_KEX, INFO_NIST_PQC_LEVEL_5]],
-            'rsa1024-sha1': [[], [FAIL_1024BIT_MODULUS, FAIL_SHA1], [WARN_NOT_PQ_SAFE]],
-            'rsa2048-sha256': [[], [], [WARN_2048BIT_MODULUS, WARN_NOT_PQ_SAFE]],
-            'sm2kep-sha2-nistp256': [[], [FAIL_UNTRUSTED], [WARN_NOT_PQ_SAFE]],
             'sntrup4591761x25519-sha512@tinyssh.org': [['8.0', '8.4'], [], [WARN_EXPERIMENTAL], [INFO_WITHDRAWN_PQ_ALG]],
             'sntrup761x25519-sha512': [['9.9,d2025.87'], [], [], [INFO_DEFAULT_OPENSSH_KEX_99, INFO_HYBRID_PQ_X25519_KEX]],
             'sntrup761x25519-sha512@openssh.com': [['8.5,d2025.87'], [], [], [INFO_DEFAULT_OPENSSH_KEX_90_TO_98, INFO_HYBRID_PQ_X25519_KEX]],
-            'x25519-kyber-512r3-sha256-d00@amazon.com': [[], [], [WARN_EXPERIMENTAL]],
-            'x25519-kyber512-sha512@aws.amazon.com': [[], [], [WARN_EXPERIMENTAL]],
         },
         'key': {
             'dsa2048-sha224@libassh.org': [[], [FAIL_UNPROVEN], [WARN_2048BIT_MODULUS, WARN_NOT_PQ_SAFE]],
@@ -238,9 +242,6 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'ecdsa-sha2-nistt571': [[], [FAIL_UNPROVEN], [WARN_RNDSIG_KEY, WARN_NOT_PQ_SAFE]],
             'eddsa-e382-shake256@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
             'eddsa-e521-shake256@libassh.org': [[], [FAIL_UNPROVEN], [WARN_NOT_PQ_SAFE]],
-            'mldsa-44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
-            'mldsa-65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
-            'mldsa-87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
             'null': [[], [FAIL_PLAINTEXT]],
             'pgp-sign-dss': [[], [FAIL_1024BIT_MODULUS], [WARN_NOT_PQ_SAFE]],
             'pgp-sign-rsa': [[], [FAIL_1024BIT_MODULUS], [WARN_NOT_PQ_SAFE]],
@@ -270,17 +271,6 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'ssh-gost2001': [[], [FAIL_UNTRUSTED], [WARN_NOT_PQ_SAFE]],
             'ssh-gost2012-256': [[], [FAIL_UNTRUSTED], [WARN_NOT_PQ_SAFE]],
             'ssh-gost2012-512': [[], [FAIL_UNTRUSTED], [WARN_NOT_PQ_SAFE]],
-            'ssh-mldsa-44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
-            'ssh-mldsa-65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
-            'ssh-mldsa-87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
-            'ssh-mldsa44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
-            'ssh-mldsa44-ed25519@openssh.com': [['10.4', '10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_REMOVED_IN_OPENSSH106, INFO_HYBRID_PQ_KEY]],
-            'ssh-mldsa44-ed25519': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
-            'ssh-mldsa44-ed25519-cert': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
-            'ssh-mldsa65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
-            'ssh-mldsa87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
-            'ssh-mldsa87-p384': [['10.7'], [], [], [INFO_NIST_PQC_LEVEL_5, INFO_HYBRID_PQ_KEY]],  # OpenSSH v10.7 is not yet released as of this writing, but developers confirmed this algorithm has been merged.
-            'ssh-mldsa87-p384-cert': [['10.7'], [], [], [INFO_NIST_PQC_LEVEL_5, INFO_HYBRID_PQ_KEY]],  # OpenSSH v10.7 is not yet released as of this writing, but developers confirmed this algorithm has been merged.
             'ssh-rsa1': [[], [FAIL_SHA1], [WARN_NOT_PQ_SAFE]],
             'ssh-rsa': [['2.5.0,d0.28,l10.2'], [FAIL_SHA1], [WARN_NOT_PQ_SAFE], [INFO_DEPRECATED_IN_OPENSSH88]],
             'ssh-rsa-cert-v00@openssh.com': [['5.4', '6.9'], [FAIL_SHA1], [WARN_NOT_PQ_SAFE], [INFO_REMOVED_IN_OPENSSH70]],
@@ -291,8 +281,6 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'ssh-rsa-sha256@ssh.com': [[], [], [WARN_NOT_PQ_SAFE]],
             'ssh-rsa-sha384@ssh.com': [[], [], [WARN_NOT_PQ_SAFE]],
             'ssh-rsa-sha512@ssh.com': [[], [], [WARN_NOT_PQ_SAFE]],
-            'ssh-xmss-cert-v01@openssh.com': [['7.7'], [WARN_EXPERIMENTAL, WARN_PQ_NOT_HYBRID]],
-            'ssh-xmss@openssh.com': [['7.7'], [WARN_EXPERIMENTAL, WARN_PQ_NOT_HYBRID]],
             'webauthn-sk-ecdsa-sha2-nistp256@openssh.com': [['8.3'], [], [WARN_NOT_PQ_SAFE]],
             'webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com': [['10.3'], [], [WARN_NOT_PQ_SAFE]],
             'x509v3-ecdsa-sha2-1.3.132.0.10': [[], [FAIL_UNKNOWN]],
@@ -315,6 +303,24 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'x509v3-sign-rsa-sha512@ssh.com': [[], [], [WARN_NOT_PQ_SAFE]],
             'x509v3-ssh-dss': [[], [FAIL_1024BIT_MODULUS], [WARN_RNDSIG_KEY, WARN_NOT_PQ_SAFE]],
             'x509v3-ssh-rsa': [[], [FAIL_SHA1], [WARN_NOT_PQ_SAFE], [INFO_DEPRECATED_IN_OPENSSH88]],
+
+            # Post-quantum algorithms:
+            'mldsa-44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
+            'mldsa-65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
+            'mldsa-87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
+            'ssh-mldsa-44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
+            'ssh-mldsa-65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
+            'ssh-mldsa-87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
+            'ssh-mldsa44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
+            'ssh-mldsa44-ed25519@openssh.com': [['10.4', '10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_REMOVED_IN_OPENSSH106, INFO_HYBRID_PQ_KEY]],
+            'ssh-mldsa44-ed25519': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
+            'ssh-mldsa44-ed25519-cert': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
+            'ssh-mldsa65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
+            'ssh-mldsa87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
+            'ssh-mldsa87-p384': [['10.7'], [], [], [INFO_NIST_PQC_LEVEL_5, INFO_HYBRID_PQ_KEY]],  # OpenSSH v10.7 is not yet released as of this writing, but developers confirmed this algorithm has been merged.
+            'ssh-mldsa87-p384-cert': [['10.7'], [], [], [INFO_NIST_PQC_LEVEL_5, INFO_HYBRID_PQ_KEY]],  # OpenSSH v10.7 is not yet released as of this writing, but developers confirmed this algorithm has been merged.
+            'ssh-xmss-cert-v01@openssh.com': [['7.7'], [WARN_EXPERIMENTAL, WARN_PQ_NOT_HYBRID]],
+            'ssh-xmss@openssh.com': [['7.7'], [WARN_EXPERIMENTAL, WARN_PQ_NOT_HYBRID]],
         },
         'enc': {
             '3des-cbc': [['1.2.2,d0.28,l10.2', '6.6', None], [FAIL_3DES], [WARN_CIPHER_MODE, WARN_BLOCK_SIZE]],
