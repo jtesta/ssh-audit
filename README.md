@@ -268,6 +268,7 @@ For convenience, a web front-end on top of the command-line tool is available at
  - Fixed policy evaluation when string fields (such as banners) have equal signs; partial credit [liangzaihuanyv](https://github.com/liangzaihuanyv).
  - Added PQC level information for MLKEM key exchanges; credit [Martin-Éric Racine](https://github.com/perkelix).
  - Added 4 new host keys: `ssh-mldsa44-ed25519`, `ssh-mldsa87-p384`, `ssh-mldsa87-p384-cert`, `ssh-mldsa44-ed25519-cert`.
+ - Added hardening policy for OpenSSH 10.6, which requires PQ-safe host keys, allows ECDSA P-384 host keys and disallows Ed25519 host keys.
 
 ### v3.9.0 (2026-07-04)
  - BIG THANKS to [realmiwi](https://github.com/realmiwi) for being the project's *very first sponsor!!*
