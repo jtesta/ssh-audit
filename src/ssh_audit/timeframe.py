@@ -22,6 +22,8 @@
    THE SOFTWARE.
 """
 # pylint: disable=unused-import
+import re
+
 from typing import Dict, List, Set, Sequence, Tuple, Iterable  # noqa: F401
 from typing import Callable, Optional, Union, Any  # noqa: F401
 
@@ -50,6 +52,11 @@ class Timeframe:
     def get_till(self, product: str, for_server: bool = True) -> Optional[str]:
         return self[product][1 if bool(for_server) else 3]
 
+    @staticmethod
+    def _version_key(version: str) -> Tuple[int, ...]:
+        # Compare versions numerically; a plain string comparison treats '9.9' as newer than '10.6'.
+        return tuple(int(n) for n in re.findall(r'\d+', version))
+
     def _update(self, versions: Optional[str], pos: int) -> None:
         ssh_versions: Dict[str, str] = {}
         for_srv, for_cli = pos < 2, pos > 1
@@ -62,7 +69,7 @@ class Timeframe:
             if ssh_product not in self.__storage:
                 self.__storage[ssh_product] = [None] * 4
             prev = self[ssh_product][pos]
-            if (prev is None or (prev < ssh_version and pos % 2 == 0) or (prev > ssh_version and pos % 2 == 1)):
+            if (prev is None or (self._version_key(prev) < self._version_key(ssh_version) and pos % 2 == 0) or (self._version_key(prev) > self._version_key(ssh_version) and pos % 2 == 1)):
                 self.__storage[ssh_product][pos] = ssh_version
 
     def update(self, versions: List[Optional[str]], for_server: Optional[bool] = None) -> 'Timeframe':
