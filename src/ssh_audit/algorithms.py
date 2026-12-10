@@ -159,7 +159,10 @@ class Algorithms:
                     else:
                         if faults == 0:
                             continue
-                        if n in ['diffie-hellman-group-exchange-sha256', 'rsa-sha2-256', 'rsa-sha2-512', 'rsa-sha2-256-cert-v01@openssh.com', 'rsa-sha2-512-cert-v01@openssh.com']:
+                        # Increasing the modulus cannot resolve a post-quantum warning.
+                        if n in ['diffie-hellman-group-exchange-sha256', 'rsa-sha2-256', 'rsa-sha2-512', 'rsa-sha2-256-cert-v01@openssh.com', 'rsa-sha2-512-cert-v01@openssh.com'] and any(
+                            fault != SSH2_KexDB.WARN_NOT_PQ_SAFE for fault_list in alg_desc[1:3] for fault in fault_list
+                        ):
                             rec[sshv][alg_type]['chg'][n] = faults
                         else:
                             rec[sshv][alg_type]['del'][n] = faults
