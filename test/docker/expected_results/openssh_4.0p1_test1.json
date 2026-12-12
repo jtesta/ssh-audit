@@ -1,5 +1,7 @@
 {
-    "additional_notes": [],
+    "additional_notes": [
+        "Protocol-level compression has historically resulted in weaknesses, the latest being \"Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels\" by Fabian B\u00e4umer and Marcus Brinkmann (https://arxiv.org/abs/2609.07709). Also see the CRIME (CVE-2012-4929) and BREACH (CVE-2013-3587) vulnerabilities. Application-level compression is safer to use instead."
+    ],
     "banner": {
         "comments": null,
         "protocol": "1.99",

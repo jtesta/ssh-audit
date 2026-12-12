@@ -2,7 +2,7 @@
 [0;32m(gen) banner: SSH-2.0-dropbear_2019.78[0m
 [0;32m(gen) software: Dropbear SSH 2019.78[0m
 [0;32m(gen) compatibility: OpenSSH 7.4+ (some functionality from 6.6), Dropbear SSH 2018.76+[0m
-[0;32m(gen) compression: enabled (zlib@openssh.com)[0m
+[0;33m(gen) compression: enabled (zlib@openssh.com)[0m
 
 [0;36m# key exchange algorithms[0m
 [0;33m(kex) curve25519-sha256              -- [warn] does not provide protection against post-quantum attacks[0m
@@ -92,4 +92,5 @@
 
 [0;36m# additional info[0m
 [0;33m(nfo) For hardening guides on common OSes, a built-in list can be viewed with --list-hardening-guides, or an online list can be found at: <https://www.ssh-audit.com/hardening_guides.html>[0m
+[0;33m(nfo) Protocol-level compression has historically resulted in weaknesses, the latest being "Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels" by Fabian Bäumer and Marcus Brinkmann (https://arxiv.org/abs/2609.07709). Also see the CRIME (CVE-2012-4929) and BREACH (CVE-2013-3587) vulnerabilities. Application-level compression is safer to use instead.[0m
 

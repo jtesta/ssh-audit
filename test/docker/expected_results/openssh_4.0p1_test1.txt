@@ -3,7 +3,7 @@
 [0;31m(gen) protocol SSH1 enabled[0m
 [0;32m(gen) software: OpenSSH 4.0[0m
 [0;32m(gen) compatibility: OpenSSH 3.9-6.6, Dropbear SSH 0.53+ (some functionality from 0.52)[0m
-[0;32m(gen) compression: enabled (zlib)[0m
+[0;33m(gen) compression: enabled (zlib)[0m
 
 [0;36m# security[0m
 [0;31m(sec) SSH v1 enabled                      -- SSH v1 can be exploited to recover plaintext passwords[0m
@@ -110,4 +110,5 @@
 
 [0;36m# additional info[0m
 [0;33m(nfo) For hardening guides on common OSes, a built-in list can be viewed with --list-hardening-guides, or an online list can be found at: <https://www.ssh-audit.com/hardening_guides.html>[0m
+[0;33m(nfo) Protocol-level compression has historically resulted in weaknesses, the latest being "Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels" by Fabian Bäumer and Marcus Brinkmann (https://arxiv.org/abs/2609.07709). Also see the CRIME (CVE-2012-4929) and BREACH (CVE-2013-3587) vulnerabilities. Application-level compression is safer to use instead.[0m
 
