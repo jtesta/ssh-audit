@@ -1,7 +1,7 @@
 """
    The MIT License (MIT)
 
-   Copyright (C) 2017-2024 Joe Testa (jtesta@positronsecurity.com)
+   Copyright (C) 2017-2026 Joe Testa (jtesta@positronsecurity.com)
 
    Permission is hereby granted, free of charge, to any person obtaining a copy
    of this software and associated documentation files (the "Software"), to deal
@@ -28,7 +28,7 @@ from typing import Callable, Optional, Union, Any  # noqa: F401
 
 import traceback
 
-from ssh_audit.kexdh import KexDH, KexDHException, KexGroup1, KexGroup14_SHA1, KexGroup14_SHA256, KexCurve25519_SHA256, KexGroup16_SHA512, KexGroup18_SHA512, KexGroupExchange_SHA1, KexGroupExchange_SHA256, KexNISTP256, KexNISTP384, KexNISTP521
+from ssh_audit.kexdh import KexDH, KexDHException, KexGroup1, KexGroup14_SHA1, KexGroup14_SHA256, KexCurve25519_SHA256, KexGroup16_SHA512, KexGroup18_SHA512, KexGroupExchange_SHA1, KexGroupExchange_SHA256, KexNISTP256, KexNISTP384, KexNISTP521, KexSNTRUP761X25519, KexMLKEM768X25519, KexMLKEM768NISTP256
 from ssh_audit.ssh2_kex import SSH2_Kex
 from ssh_audit.ssh2_kexdb import SSH2_KexDB
 from ssh_audit.ssh_socket import SSH_Socket
@@ -87,6 +87,10 @@ class HostKeyTest:
             'ecdh-sha2-nistp256': KexNISTP256,
             'ecdh-sha2-nistp384': KexNISTP384,
             'ecdh-sha2-nistp521': KexNISTP521,
+            'sntrup761x25519-sha512@openssh.com': KexSNTRUP761X25519,
+            'sntrup761x25519-sha512': KexSNTRUP761X25519,
+            'mlkem768x25519-sha256': KexMLKEM768X25519,
+            'mlkem768nistp256-sha256': KexMLKEM768NISTP256,
             # 'kexguess2@matt.ucc.asn.au': ???
         }
 
@@ -101,7 +105,11 @@ class HostKeyTest:
                 break
 
         if kex_str is not None and kex_group is not None:
+            out.d(f"Performing host key test using kex: {kex_str}")
             HostKeyTest.perform_test(out, s, server_kex, kex_str, kex_group, HostKeyTest.HOST_KEY_TYPES)
+        else:
+            out.d("Skipping host key test because no implementation exists for server's key exchanges.")
+
 
     @staticmethod
     def perform_test(out: 'OutputBuffer', s: 'SSH_Socket', server_kex: 'SSH2_Kex', kex_str: str, kex_group: 'KexDH', host_key_types: Dict[str, Dict[str, bool]]) -> None:

@@ -258,6 +258,7 @@ For convenience, a web front-end on top of the command-line tool is available at
  - Added warnings to all host keys that are not PQ-safe.
  - Added warnings when a PQ algorithm is used on its own (i.e.: not in a hybrid combination with classical cryptography).
  - Added warning when compression is enabled. Protocol-level compression has historically resulted in weaknesses, the latest being "Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels" by Fabian Bäumer and Marcus Brinkmann ([https://arxiv.org/abs/2609.07709](https://arxiv.org/abs/2609.07709)). Also see the CRIME ([CVE-2012-4929](https://nvd.nist.gov/vuln/detail/cve-2012-4929)) and BREACH ([CVE-2013-3587](https://nvd.nist.gov/vuln/detail/cve-2013-3587)) vulnerabilities.
+ - Improved host key parsing support to extract RSA host key sizes when only newer hybrid PQ key exchanges are used.
  - Added support for Python 3.15.
  - Fixed a perhaps rare crash when performing connection rate tests during standard audits.
  - No longer mark `kexguess2@matt.ucc.asn.au` (pseudo-kex used by Dropbear) as not PQ-safe.
