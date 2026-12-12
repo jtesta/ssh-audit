@@ -552,7 +552,8 @@ def output(out: OutputBuffer, aconf: AuditConf, banner: Optional[Banner], header
             compressions = [x for x in kex.server.compression if x != 'none']
             if len(compressions) > 0:
                 additional_notes.append("Protocol-level compression has historically resulted in weaknesses, the latest being \"Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels\" by Fabian Bäumer and Marcus Brinkmann (https://arxiv.org/abs/2609.07709). Also see the CRIME (CVE-2012-4929) and BREACH (CVE-2013-3587) vulnerabilities. Application-level compression is safer to use instead.")
-                out.warn(f"(gen) compression: enabled ({", ".join(compressions)})")
+                compressions_str = ", ".join(compressions)
+                out.warn(f"(gen) compression: enabled ({compressions_str})")
             else:
                 out.good('(gen) compression: disabled')
     if not out.is_section_empty() and not aconf.json:  # Print output when it exists and JSON output isn't requested.
