@@ -82,10 +82,10 @@ if sys.platform == 'win32':
     #     no_idna_workaround = True
 
 
-def output_algorithms(out: OutputBuffer, title: str, alg_db: Dict[str, Dict[str, List[List[Optional[str]]]]], alg_type: str, algorithms: List[str], unknown_algs: List[str], is_json_output: bool, program_retval: int, maxlen: int = 0, host_keys: Optional[Dict[str, Dict[str, Union[bytes, str, int]]]] = None, dh_modulus_sizes: Optional[Dict[str, int]] = None) -> int:  # pylint: disable=too-many-arguments
+def output_algorithms(out: OutputBuffer, title: str, alg_db: Dict[str, Dict[str, List[List[Optional[str]]]]], alg_type: str, algorithms: List[str], unknown_algs: List[str], is_json_output: bool, program_retval: int, maxlen: int = 0, host_keys: Optional[Dict[str, Dict[str, Union[bytes, str, int]]]] = None, dh_modulus_sizes: Optional[Dict[str, int]] = None, aead_only: bool = False) -> int:  # pylint: disable=too-many-arguments
     with out:
         for algorithm in algorithms:
-            program_retval = output_algorithm(out, alg_db, alg_type, algorithm, unknown_algs, program_retval, maxlen, host_keys=host_keys, dh_modulus_sizes=dh_modulus_sizes)
+            program_retval = output_algorithm(out, alg_db, alg_type, algorithm, unknown_algs, program_retval, maxlen, host_keys=host_keys, dh_modulus_sizes=dh_modulus_sizes, aead_only=aead_only)
     if not out.is_section_empty() and not is_json_output:
         out.head('# ' + title)
         out.flush_section()
@@ -94,7 +94,7 @@ def output_algorithms(out: OutputBuffer, title: str, alg_db: Dict[str, Dict[str,
     return program_retval
 
 
-def output_algorithm(out: OutputBuffer, alg_db: Dict[str, Dict[str, List[List[Optional[str]]]]], alg_type: str, alg_name: str, unknown_algs: List[str], program_retval: int, alg_max_len: int = 0, host_keys: Optional[Dict[str, Dict[str, Union[bytes, str, int]]]] = None, dh_modulus_sizes: Optional[Dict[str, int]] = None) -> int:  # pylint: disable=too-many-arguments
+def output_algorithm(out: OutputBuffer, alg_db: Dict[str, Dict[str, List[List[Optional[str]]]]], alg_type: str, alg_name: str, unknown_algs: List[str], program_retval: int, alg_max_len: int = 0, host_keys: Optional[Dict[str, Dict[str, Union[bytes, str, int]]]] = None, dh_modulus_sizes: Optional[Dict[str, int]] = None, aead_only: bool = False) -> int:  # pylint: disable=too-many-arguments
     prefix = '(' + alg_type + ') '
     if alg_max_len == 0:
         alg_max_len = len(alg_name)
@@ -156,6 +156,11 @@ def output_algorithm(out: OutputBuffer, alg_db: Dict[str, Dict[str, List[List[Op
     # For kex GSS algorithms, now that we already did the database lookup (above), restore the original algorithm name so its reported properly in the output.
     if alg_name != alg_name_original:
         alg_name = alg_name_original
+
+    # A null MAC is not a failure when every cipher offered is AEAD: MAC negotiation is skipped for those ciphers, so there is no integrity check missing.
+    if aead_only and (alg_type == 'mac') and (alg_name == 'none'):
+        texts = [(level, text) for level, text in texts if level != 'fail']
+        texts.append(('info', 'not used when an AEAD cipher is negotiated'))
 
     alg_name = alg_name_with_size if alg_name_with_size is not None else alg_name
     first = True
@@ -575,7 +580,8 @@ def output(out: OutputBuffer, aconf: AuditConf, banner: Optional[Banner], header
         title, atype = 'encryption algorithms (ciphers)', 'enc'
         program_retval = output_algorithms(out, title, adb, atype, kex.server.encryption, unknown_algorithms, aconf.json, program_retval, maxlen)
         title, atype = 'message authentication code algorithms', 'mac'
-        program_retval = output_algorithms(out, title, adb, atype, kex.server.mac, unknown_algorithms, aconf.json, program_retval, maxlen)
+        aead_only = (len(kex.server.encryption) > 0) and all(SSH2_KexDB.is_aead_cipher(c) for c in kex.server.encryption)
+        program_retval = output_algorithms(out, title, adb, atype, kex.server.mac, unknown_algorithms, aconf.json, program_retval, maxlen, aead_only=aead_only)
 
     output_fingerprints(out, algs, aconf.json)
     perfect_config = output_recommendations(out, algs, algorithm_recommendation_suppress_list, software, aconf.json, maxlen)
@@ -1108,8 +1114,13 @@ def build_struct(target_host: str, banner: Optional['Banner'], kex: Optional['SS
             res['enc'].append(entry)
 
         res['mac'] = []
+        aead_only = (len(kex.server.encryption) > 0) and all(SSH2_KexDB.is_aead_cipher(c) for c in kex.server.encryption)
         for algorithm in kex.server.mac:
             alg_notes = fetch_notes(algorithm, 'mac')
+            if aead_only and (algorithm == 'none'):
+                # MAC negotiation is skipped when an AEAD cipher is used, so a null MAC is correct rather than a failure.  Copy the note lists rather than appending to the database's own lists.
+                alg_notes.pop('fail', None)
+                alg_notes['info'] = list(alg_notes.get('info', [])) + ['not used when an AEAD cipher is negotiated']
             entry = {
                 'algorithm': algorithm,
                 'notes': alg_notes,
