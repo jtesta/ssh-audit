@@ -493,6 +493,12 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
 
 
     @staticmethod
+    def is_aead_cipher(cipher: str) -> bool:
+        '''Returns True if the cipher provides its own integrity protection (AEAD).  When one of these is negotiated, the MAC algorithms are not used.'''
+        return (cipher == 'chacha20-poly1305@openssh.com') or cipher.endswith('-gcm@openssh.com')
+
+
+    @staticmethod
     def get_db() -> Dict[str, Dict[str, List[List[Optional[str]]]]]:
         '''Returns a copy of the MASTER_DB that is private to the calling thread.  This prevents multiple threads from polluting the results of other threads.'''
         calling_thread_id = threading.get_ident()
