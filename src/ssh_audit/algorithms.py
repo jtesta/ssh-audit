@@ -155,7 +155,9 @@ class Algorithms:
                            (alg_type == 'kex' and (n.startswith('ext-info-') or n.startswith('kex-strict-'))) or \
                            empty_version:
                             continue
-                        rec[sshv][alg_type]['add'][n] = 0
+                        # Don't ever recommend ssh-mldsa44-ed25519@openssh.com. It only existed in OpenSSH 10.4 and 10.5 before being replaced by ssh-mldsa44-ed25519. Attempts to fix the spaghetti code above failed, as additional bugs kept getting created instead. This is why a community vote was started (in https://github.com/jtesta/ssh-audit/discussions/362) to remove this code entirely. Over time, this feature has had many hard-to-fix bugs and is too difficult to maintain. As for this specific bug, ssh-mldsa44-ed25519@openssh.com was being recommended for addition in OpenSSH 10.6 because it had no warnings, no failures, and apparently there was no code to handle the situation where a non-problematic algorithm was removed (!). Surprising...
+                        if n != "ssh-mldsa44-ed25519@openssh.com":
+                            rec[sshv][alg_type]['add'][n] = 0
                     else:
                         if faults == 0:
                             continue

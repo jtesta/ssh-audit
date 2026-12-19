@@ -78,7 +78,7 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
     INFO_REMOVED_IN_OPENSSH61 = 'removed since OpenSSH 6.1, removed from specification'
     INFO_REMOVED_IN_OPENSSH69 = 'removed in OpenSSH 6.9: https://www.openssh.com/txt/release-6.9'
     INFO_REMOVED_IN_OPENSSH70 = 'removed in OpenSSH 7.0: https://www.openssh.com/txt/release-7.0'
-    INFO_REMOVED_IN_OPENSSH106 = 'removed in OpenSSH 10.6: https://www.openssh.org/txt/release-10.6'
+    INFO_REMOVED_IN_OPENSSH105 = 'removed in OpenSSH 10.5: https://www.openssh.org/txt/release-10.5'
     INFO_WITHDRAWN_PQ_ALG = 'the sntrup4591761 algorithm was withdrawn, as it may not provide strong post-quantum security'
     INFO_EXTENSION_NEGOTIATION = 'pseudo-algorithm that denotes the peer supports RFC8308 extensions'
     INFO_STRICT_KEX = 'pseudo-algorithm that denotes the peer supports a stricter key exchange method as a counter-measure to the Terrapin attack (CVE-2023-48795)'
@@ -312,7 +312,7 @@ class SSH2_KexDB:  # pylint: disable=too-few-public-methods
             'ssh-mldsa-65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
             'ssh-mldsa-87': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_5]],
             'ssh-mldsa44': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_2]],
-            'ssh-mldsa44-ed25519@openssh.com': [['10.4', '10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_REMOVED_IN_OPENSSH106, INFO_HYBRID_PQ_KEY]],
+            'ssh-mldsa44-ed25519@openssh.com': [['10.4', '10.5', '10.5'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_REMOVED_IN_OPENSSH105, INFO_HYBRID_PQ_KEY]],
             'ssh-mldsa44-ed25519': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
             'ssh-mldsa44-ed25519-cert': [['10.6'], [], [], [INFO_NIST_PQC_LEVEL_2, INFO_HYBRID_PQ_KEY]],
             'ssh-mldsa65': [[], [], [WARN_PQ_NOT_HYBRID], [INFO_NIST_PQC_LEVEL_3]],
