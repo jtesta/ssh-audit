@@ -420,24 +420,6 @@
             }
         },
         "warning": {
-            "chg": {
-                "kex": [
-                    {
-                        "name": "diffie-hellman-group-exchange-sha256",
-                        "notes": "increase modulus size to 3072 bits or larger"
-                    }
-                ],
-                "key": [
-                    {
-                        "name": "rsa-sha2-256",
-                        "notes": "increase modulus size to 3072 bits or larger"
-                    },
-                    {
-                        "name": "rsa-sha2-512",
-                        "notes": "increase modulus size to 3072 bits or larger"
-                    }
-                ]
-            },
             "del": {
                 "enc": [
                     {
@@ -467,6 +449,10 @@
                         "notes": ""
                     },
                     {
+                        "name": "diffie-hellman-group-exchange-sha256",
+                        "notes": ""
+                    },
+                    {
                         "name": "ecdh-sha2-nistp256",
                         "notes": ""
                     },
@@ -482,6 +468,14 @@
                 "key": [
                     {
                         "name": "ecdsa-sha2-nistp256",
+                        "notes": ""
+                    },
+                    {
+                        "name": "rsa-sha2-256",
+                        "notes": ""
+                    },
+                    {
+                        "name": "rsa-sha2-512",
                         "notes": ""
                     },
                     {

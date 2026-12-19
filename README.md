@@ -269,6 +269,7 @@ For convenience, a web front-end on top of the command-line tool is available at
  - Fixed policy evaluation when `allow_hostkey_subset_and_reordering` is set along with optional host keys, and the server returns one of those optional keys; partial credit [liangzaihuanyv](https://github.com/liangzaihuanyv).
  - Fixed policy evaluation when string fields (such as banners) have equal signs; partial credit [liangzaihuanyv](https://github.com/liangzaihuanyv).
  - Added PQC level information for MLKEM key exchanges; credit [Martin-Éric Racine](https://github.com/perkelix).
+ - Fixed algorithm recommendation logic related to PQ; credit [Joshua Seyi Ibitoye](https://github.com/jsibitoye).
  - Added hardening policies for OpenSSH 10.5 and 10.6.
  - Added 4 new host keys: `ssh-mldsa44-ed25519`, `ssh-mldsa87-p384`, `ssh-mldsa87-p384-cert`, `ssh-mldsa44-ed25519-cert`.
 
