@@ -47,6 +47,8 @@ class Test_SSH2_KexDB:
             "ext-info-c",
             "ext-info-s",
             "kexguess2@matt.ucc.asn.au",
+            "kex-strict-c",
+            "kex-strict-s",
             "kex-strict-c-v00@openssh.com",
             "kex-strict-s-v00@openssh.com",
             "mlkem768x25519-sha256",

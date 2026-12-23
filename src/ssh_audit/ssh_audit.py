@@ -446,10 +446,13 @@ def post_process_findings(banner: Optional[Banner], algs: Algorithms, client_aud
         algorithm_recommendation_suppress_list.append('diffie-hellman-group-exchange-sha256')
 
     # Check for the Terrapin vulnerability (CVE-2023-48795), and mark the vulnerable algorithms.
-    kex_strict_marker = False
-    if algs.ssh2kex is not None and \
-       ((client_audit and 'kex-strict-c-v00@openssh.com' in algs.ssh2kex.kex_algorithms) or (not client_audit and 'kex-strict-s-v00@openssh.com' in algs.ssh2kex.kex_algorithms)):  # Strict KEX marker is present.
-        kex_strict_marker = True
+    kex_strict_marker = ''
+    if algs.ssh2kex is not None:
+        role = 'c' if client_audit else 's'
+        if 'kex-strict-%s-v00@openssh.com' % role in algs.ssh2kex.kex_algorithms:
+            kex_strict_marker = 'kex-strict-?-v00@openssh.com'
+        elif 'kex-strict-%s' % role in algs.ssh2kex.kex_algorithms:
+            kex_strict_marker = 'kex-strict-%s' % role
 
     db = SSH2_KexDB.get_db()
 
@@ -488,7 +491,7 @@ def post_process_findings(banner: Optional[Banner], algs: Algorithms, client_aud
     # Return a note telling the user that, while this target is properly configured, if connected to a vulnerable peer, then a vulnerable connection is still possible.
     additional_notes = []
     if len(algs_to_note) > 0:
-        additional_notes.append("Be aware that, while this target properly supports the strict key exchange method (via the kex-strict-?-v00@openssh.com marker) needed to protect against the Terrapin vulnerability (CVE-2023-48795), all peers must also support this feature as well, otherwise the vulnerability will still be present.  The following algorithms would allow an unpatched peer to create vulnerable SSH channels with this target: %s.  If any CBC ciphers are in this list, you may remove them while leaving the *-etm@openssh.com MACs in place; these MACs are fine while paired with non-CBC cipher types." % ", ".join(algs_to_note))
+        additional_notes.append("Be aware that, while this target properly supports the strict key exchange method (via the %s marker) needed to protect against the Terrapin vulnerability (CVE-2023-48795), all peers must also support this feature as well, otherwise the vulnerability will still be present.  The following algorithms would allow an unpatched peer to create vulnerable SSH channels with this target: %s.  If any CBC ciphers are in this list, you may remove them while leaving the *-etm@openssh.com MACs in place; these MACs are fine while paired with non-CBC cipher types." % (kex_strict_marker, ", ".join(algs_to_note)))
 
     # Add the chacha ciphers, CBC ciphers, and ETM MACs to the recommendation suppression list if they are not enabled on the server.  That way they are not recommended to the user to enable if they were explicitly disabled to handle the Terrapin vulnerability.  However, they can still be recommended for disabling.
     algorithm_recommendation_suppress_list += _get_chacha_ciphers_not_enabled(db, algs)
