@@ -85,7 +85,22 @@ class Software:
 
         # If the versions could not be parsed into floats, use the old string compare method. This returns incorrect results when comparing modern OpenSSH versions ("9.6" > "10.4" evaluates to True!), but removing this may trigger other bugs, and we have no other good options here, soooo...
         if float_parse_error:
-            if self.version < oversion:
+            # Versions such as "2.1.0" cannot be parsed as floats. Compare them as tuples of integers, so that "10.2" > "2.1.0" (a plain string compare gets this wrong).
+            try:
+                selfparts = [int(p) for p in self.version.split('.')]
+                oparts = [int(p) for p in oversion.split('.')]
+            except ValueError:
+                selfparts, oparts = [], []
+
+            if selfparts and oparts:
+                width = max(len(selfparts), len(oparts))
+                selfparts += [0] * (width - len(selfparts))
+                oparts += [0] * (width - len(oparts))
+                if selfparts < oparts:
+                    return -1
+                elif selfparts > oparts:
+                    return 1
+            elif self.version < oversion:
                 return -1
             elif self.version > oversion:
                 return 1

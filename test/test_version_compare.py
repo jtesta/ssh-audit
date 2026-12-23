@@ -217,3 +217,13 @@ class TestVersionCompare:
             if i + 1 < length:
                 vnext = versions[i + 1]
                 assert s.compare_version(vnext) < 0
+
+    def test_openssh_compare_version_multi_component(self):
+        # Versions with more than one dot (e.g. '2.1.0') cannot be parsed as floats; they must still compare numerically.
+        s = self.get_openssh_software('10.2')
+        assert s.compare_version('2.1.0') > 0
+        assert s.compare_version('2.5.0') > 0
+        s = self.get_openssh_software('2.1')
+        assert s.compare_version('10.2.0') < 0
+        assert s.compare_version('2.1.0') == 0
+
