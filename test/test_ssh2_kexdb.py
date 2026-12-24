@@ -47,6 +47,8 @@ class Test_SSH2_KexDB:
             "ext-info-c",
             "ext-info-s",
             "kexguess2@matt.ucc.asn.au",
+            "kex-strict-c",
+            "kex-strict-s",
             "kex-strict-c-v00@openssh.com",
             "kex-strict-s-v00@openssh.com",
             "mlkem768x25519-sha256",
@@ -55,8 +57,8 @@ class Test_SSH2_KexDB:
             "sntrup761x25519-sha512",
             "x25519-kyber-512r3-sha256-d00@amazon.com",
             "x25519-kyber512-sha512@aws.amazon.com",
-            "mlkem768nistp256-sha256",  # PQ safe, but has a conventional back-door.
-            "mlkem1024nistp384-sha384"  # PQ safe, but has a conventional back-door.
+            "mlkem768nistp256-sha256",
+            "mlkem1024nistp384-sha384"
         ]
 
         failures = []
