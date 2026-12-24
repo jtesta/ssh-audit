@@ -208,6 +208,9 @@ class KexDH:  # pragma: nocover
             # ED25519 CA's don't explicitly include the modulus size in the public key, since its fixed at 32 in all cases.
             if ca_key_type == 'ssh-ed25519':
                 ca_key_n_len = 32
+            # The composite ML-DSA CA's (ssh-mldsa44-ed25519, ssh-mldsa87-p384) have a single fixed-size public key field, and no modulus.  Leave the size at zero, since the RSA & ECC size checks don't apply to them.
+            elif ca_key_type.startswith('ssh-mldsa'):
+                self.out.d("%s CA keys have no modulus." % ca_key_type)
             else:
                 # CA's public key exponent.
                 ca_key_e, ca_key_e_len, ptr = KexDH.__get_bytes(ca_key, ptr)  # pylint: disable=unused-variable
