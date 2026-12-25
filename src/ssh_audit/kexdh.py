@@ -137,13 +137,16 @@ class KexDH:  # pragma: nocover
         elif self.__hostkey_type == 'ssh-ed448':
             self.out.d("%s has a fixed host key modulus of 57." % self.__hostkey_type)
             self.__hostkey_n_len = 57
+        elif self.__hostkey_type == 'ssh-mldsa44-ed25519':
+            self.out.d(f"{self.__hostkey_type} has a fixed host key size of 1371.")
+            self.__hostkey_n_len = 1312 + 32
         else:
             # Here is the modulus size & actual modulus of the host key public key.
             hostkey_n, self.__hostkey_n_len, ptr = KexDH.__get_bytes(hostkey, ptr)
             self.__hostkey_n = int(binascii.hexlify(hostkey_n), 16)  # pylint: disable=unused-private-member
 
         # If this is a certificate, continue parsing to extract the CA type and key length.  Even though a hostkey type might be 'ssh-ed25519-cert-v01@openssh.com', its CA may still be RSA.
-        if self.__hostkey_type.startswith('ssh-rsa-cert-v0') or self.__hostkey_type.startswith('ssh-ed25519-cert-v0'):
+        if self.__hostkey_type.startswith('ssh-rsa-cert-v0') or self.__hostkey_type.startswith('ssh-ed25519-cert-v0') or self.__hostkey_type in ['ssh-mldsa44-ed25519-cert', 'ssh-mldsa44-ed25519-cert-v01@openssh.com']:
             # Get the CA key type and key length.
             self.__ca_key_type, self.__ca_n_len = self.__parse_ca_key(hostkey, self.__hostkey_type, ptr)
             self.out.d("KexDH.__parse_ca_key(): CA key type: [%s]; CA key length: %u" % (self.__ca_key_type, self.__ca_n_len))

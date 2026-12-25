@@ -66,6 +66,11 @@ class HostKeyTest:
 
         'ssh-dss':                      {'cert': False, 'variable_key_len': True},
         'ssh-dss-cert-v01@openssh.com': {'cert': True,  'variable_key_len': True},
+
+        'ssh-mldsa44-ed25519':             {'cert': False, 'variable_key_len': False},
+        'ssh-mldsa44-ed25519@openssh.com': {'cert': False, 'variable_key_len': False},
+        'ssh-mldsa44-ed25519-cert':                 {'cert': True, 'variable_key_len': False},
+        'ssh-mldsa44-ed25519-cert-v01@openssh.com': {'cert': True, 'variable_key_len': False},
     }
 
     TWO2K_MODULUS_WARNING = '2048-bit modulus only provides 112-bits of symmetric strength'
