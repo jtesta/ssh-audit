@@ -272,7 +272,7 @@ For convenience, a web front-end on top of the command-line tool is available at
  - Added PQC level information for MLKEM key exchanges; credit [Martin-Éric Racine](https://github.com/perkelix).
  - Fixed algorithm recommendation logic related to PQ; credit [Joshua Seyi Ibitoye](https://github.com/jsibitoye).
  - Added hardening policies for OpenSSH 10.5 and 10.6.
- - Added 4 new host keys: `ssh-mldsa44-ed25519`, `ssh-mldsa87-p384`, `ssh-mldsa87-p384-cert`, `ssh-mldsa44-ed25519-cert`.
+ - Added 5 new host keys: `ssh-mldsa44-ed25519`, `ssh-mldsa87-p384`, `ssh-mldsa87-p384-cert`, `ssh-mldsa44-ed25519-cert`, `ssh-mldsa44-ed25519-cert-v01@openssh.com`.
  - Added new protocol extensions: `kex-strict-c`, `kex-strict-s`; partial credit [Frank Hunleth](https://github.com/fhunleth).
 
 ### v3.9.0 (2026-07-04)
