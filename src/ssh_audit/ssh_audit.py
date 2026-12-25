@@ -553,7 +553,7 @@ def output(out: OutputBuffer, aconf: AuditConf, banner: Optional[Banner], header
         if kex is not None:
             compressions = [x for x in kex.server.compression if x != 'none']
             if len(compressions) > 0:
-                additional_notes.append("Protocol-level compression has historically resulted in weaknesses, the latest being \"Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels\" by Fabian Bäumer and Marcus Brinkmann (https://arxiv.org/abs/2609.07709). Also see the CRIME (CVE-2012-4929) and BREACH (CVE-2013-3587) vulnerabilities. Application-level compression is safer to use instead.")
+                additional_notes.append("Protocol-level compression has historically resulted in weaknesses, the latest being \"Crossing the Streams: SSH Plaintext Recovery via a Common Compression Context in Multiplexed Channels\" by Fabian Bäumer and Marcus Brinkmann (https://arxiv.org/abs/2609.07709; also see https://datatracker.ietf.org/doc/draft-baeumer-sshm-deprecate-compression/). Also see the CRIME (CVE-2012-4929) and BREACH (CVE-2013-3587) vulnerabilities. Application-level compression is safer to use instead.")
                 compressions_str = ", ".join(compressions)
                 out.warn(f"(gen) compression: enabled ({compressions_str})")
             else:
