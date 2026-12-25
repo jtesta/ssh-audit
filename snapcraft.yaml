@@ -13,8 +13,7 @@ source-code:
   - https://github.com/jtesta/ssh-audit
 website:
   - https://github.com/jtesta/ssh-audit
-#base: core26
-base: core24
+base: core26
 grade: stable
 confinement: strict
 platforms:
@@ -28,7 +27,16 @@ apps:
     plugs: [network, network-bind, home]
 
 parts:
+  python-runtime:
+    plugin: nil
+    stage-packages:
+      - libpython3.14-minimal
+      - libpython3.14-stdlib
+      - python3-minimal
+      - python3.14-minimal
+      - python3.14-venv
+
   ssh-audit:
+    after: [python-runtime]
     plugin: python
-    #stage-packages: [python3.14, python3.14-venv]
     source: .

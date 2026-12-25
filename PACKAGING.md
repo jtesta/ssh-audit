@@ -68,7 +68,7 @@ Upload the Snap with:
 
 # Docker
 
-On an Ubuntu Server 26.06 VM, install dependencies with:
+On an Ubuntu Server 26.04 VM, install dependencies with:
 ```
     # apt install docker.io docker-buildx
 ```
