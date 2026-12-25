@@ -253,7 +253,7 @@ For convenience, a web front-end on top of the command-line tool is available at
 
 ## ChangeLog
 
-### v3.9.1-dev
+### v4.0.0 (2026-12-25)
  - **BIG NEWS:** Researchers at Anthropic [have discovered the source of the NIST P-curve parameters!](https://www.anthropic.com/research/ecdsa-curve-origins) For almost 30 years, the origin of these parameters have been undefined, which cast doubt on the security of these well-used curves. Some (including me) believed it was plausible that the mystery curve parameters were chosen as part of an intentional back door planted by the U.S. National Security Agency (NSA). While the NSA was indeed involved with the design of these curves, these new results from Anthropic prove that an intentional back door was never planted! This is great news for all of us in the security community! As for ssh-audit, it will no longer flag the P-curves as security failures. Being designed in the late 1990's, they are not post-quantum (PQ) safe, so on their own they will trigger PQ warnings. However in hybrid constructions, they will be considered good. 🥳
  - Added warnings to all host keys that are not PQ-safe.
  - Added warnings when a PQ algorithm is used on its own (i.e.: not in a hybrid combination with classical cryptography).
@@ -272,6 +272,7 @@ For convenience, a web front-end on top of the command-line tool is available at
  - Added PQC level information for MLKEM key exchanges; credit [Martin-Éric Racine](https://github.com/perkelix).
  - Fixed algorithm recommendation logic related to PQ; credit [Joshua Seyi Ibitoye](https://github.com/jsibitoye).
  - Added hardening policies for OpenSSH 10.5 and 10.6.
+ - Updated Ubuntu Server 26.04 hardening policy to disable compression.
  - Added 5 new host keys: `ssh-mldsa44-ed25519`, `ssh-mldsa87-p384`, `ssh-mldsa87-p384-cert`, `ssh-mldsa44-ed25519-cert`, `ssh-mldsa44-ed25519-cert-v01@openssh.com`.
  - Added new protocol extensions: `kex-strict-c`, `kex-strict-s`; partial credit [Frank Hunleth](https://github.com/fhunleth).
 
