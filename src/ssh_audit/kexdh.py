@@ -1,7 +1,7 @@
 """
    The MIT License (MIT)
 
-   Copyright (C) 2017-2025 Joe Testa (jtesta@positronsecurity.com)
+   Copyright (C) 2017-2026 Joe Testa (jtesta@positronsecurity.com)
    Copyright (C) 2017 Andris Raugulis (moo@arthepsy.eu)
 
    Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -208,6 +208,8 @@ class KexDH:  # pragma: nocover
             # ED25519 CA's don't explicitly include the modulus size in the public key, since its fixed at 32 in all cases.
             if ca_key_type == 'ssh-ed25519':
                 ca_key_n_len = 32
+            elif ca_key_type in ['ssh-mldsa44-ed25519', 'ssh-mldsa44-ed25519@openssh.com']:
+                ca_key_n_len = 1312 + 32  # MLDSA has a fixed public key size of 1312 bytes.
             else:
                 # CA's public key exponent.
                 ca_key_e, ca_key_e_len, ptr = KexDH.__get_bytes(ca_key, ptr)  # pylint: disable=unused-variable
@@ -231,9 +233,18 @@ class KexDH:  # pragma: nocover
 
     @staticmethod
     def __get_bytes(buf: bytes, ptr: int) -> Tuple[bytes, int, int]:
-        num_bytes = struct.unpack('>I', buf[ptr:ptr + 4])[0]
+        undecoded_num_bytes = buf[ptr:ptr + 4]
+
+        # If we didn't pull 4 bytes, this is an error.
+        if len(undecoded_num_bytes) != 4:
+            return b"", 0, ptr
+
+        num_bytes = struct.unpack('>I', undecoded_num_bytes)[0]
         ptr += 4
-        return buf[ptr:ptr + num_bytes], num_bytes, ptr + num_bytes
+
+        ret = buf[ptr:ptr + num_bytes]
+        actual_num_bytes = len(ret)
+        return ret, actual_num_bytes, ptr + actual_num_bytes
 
     # Converts a modulus length in bytes to its size in bits, after some
     # possible adjustments.
