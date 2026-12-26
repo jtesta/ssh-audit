@@ -116,40 +116,31 @@ class KexDH:  # pragma: nocover
 
         # Now pick apart the host key blob.
         # Get the host key type (i.e.: 'ssh-rsa', 'ssh-ed25519', etc).
+        # This is common to all host key types, they start with the identifier
         ptr = 0
         hostkey_type, _, ptr = KexDH.__get_bytes(hostkey, ptr)
         self.__hostkey_type = hostkey_type.decode('ascii')
         self.out.d("Parsing host key type: %s" % self.__hostkey_type)
 
-        # If this is an RSA certificate, skip over the nonce.
-        if self.__hostkey_type.startswith('ssh-rsa-cert-v0'):
-            self.out.d("RSA certificate found, so skipping nonce.")
-            _, _, ptr = KexDH.__get_bytes(hostkey, ptr)  # Read & skip over the nonce.
-
-        # The public key exponent.
-        hostkey_e, _, ptr = KexDH.__get_bytes(hostkey, ptr)
-        self.__hostkey_e = int(binascii.hexlify(hostkey_e), 16)  # pylint: disable=unused-private-member
-
-        # ED25519 moduli are fixed at 32 bytes.
-        if self.__hostkey_type == 'ssh-ed25519':
-            self.out.d("%s has a fixed host key modulus of 32." % self.__hostkey_type)
-            self.__hostkey_n_len = 32
-        elif self.__hostkey_type == 'ssh-ed448':
-            self.out.d("%s has a fixed host key modulus of 57." % self.__hostkey_type)
-            self.__hostkey_n_len = 57
-        elif self.__hostkey_type == 'ssh-mldsa44-ed25519':
-            self.out.d(f"{self.__hostkey_type} has a fixed host key size of 1371.")
-            self.__hostkey_n_len = 1312 + 32
-        else:
-            # Here is the modulus size & actual modulus of the host key public key.
-            hostkey_n, self.__hostkey_n_len, ptr = KexDH.__get_bytes(hostkey, ptr)
-            self.__hostkey_n = int(binascii.hexlify(hostkey_n), 16)  # pylint: disable=unused-private-member
-
-        # If this is a certificate, continue parsing to extract the CA type and key length.  Even though a hostkey type might be 'ssh-ed25519-cert-v01@openssh.com', its CA may still be RSA.
-        if self.__hostkey_type.startswith('ssh-rsa-cert-v0') or self.__hostkey_type.startswith('ssh-ed25519-cert-v0') or self.__hostkey_type in ['ssh-mldsa44-ed25519-cert', 'ssh-mldsa44-ed25519-cert-v01@openssh.com']:
-            # Get the CA key type and key length.
-            self.__ca_key_type, self.__ca_n_len = self.__parse_ca_key(hostkey, self.__hostkey_type, ptr)
-            self.out.d("KexDH.__parse_ca_key(): CA key type: [%s]; CA key length: %u" % (self.__ca_key_type, self.__ca_n_len))
+        # Parse the host key based on their types
+        if self.__hostkey_type == "ssh-rsa":
+            ptr = self.__parse_ssh_rsa(hostkey, ptr)
+        elif self.__hostkey_type.startswith("ssh-rsa-cert-v0"):
+            ptr = self.__parse_ssh_cert(hostkey, ptr, self.__parse_ssh_rsa)
+        elif self.__hostkey_type == "ssh-ed25519":
+            ptr = self.__parse_ssh_ed25519(hostkey, ptr)
+        elif self.__hostkey_type.startswith("ssh-ed25519-cert"):
+            ptr = self.__parse_ssh_cert(hostkey, ptr, self.__parse_ssh_ed25519)
+        elif self.__hostkey_type == "ssh-ed448":
+            ptr = self.__parse_ssh_ed448(hostkey, ptr)
+        elif self.__hostkey_type.startswith("ssh-ed448-cert"):
+            ptr = self.__parse_ssh_cert(hostkey, ptr, self.__parse_ssh_ed448)
+        elif self.__hostkey_type == "ssh-mldsa44-ed25519":
+            ptr = self.__parse_ssh_mldsa44_ed25519(hostkey, ptr)
+        elif self.__hostkey_type.startswith("ecdsa-sha2-nistp") and ("-cert" not in self.__hostkey_type):
+            ptr = self.__parse_ssh_ecdsa_sha2_nistp(hostkey, ptr)
+        elif self.__hostkey_type.startswith("ecdsa-sha2-nistp"):
+            ptr = self.__parse_ssh_cert(hostkey, ptr, self.__parse_ssh_ecdsa_sha2_nistp)
 
         return hostkey
 
@@ -261,6 +252,98 @@ class KexDH:  # pragma: nocover
         if (size >> 3) % 2 != 0:
             size = size - 8
         return size
+
+    def __parse_ssh_cert(
+        self, hostkey: bytes, ptr: int, key_parser: Callable[..., int]
+    ) -> int:
+        """
+        Parse a SSH certificate. Takes a key_parser function
+        that deals with the actual public key, while the rest
+        of the certificate structure is generic
+        """
+        # Skip over the nonce
+        self.out.d("Certificate found, so skipping nonce")
+        _, _, ptr = KexDH.__get_bytes(hostkey, ptr)
+
+        ptr = key_parser(hostkey, ptr)
+
+        self.__ca_key_type, self.__ca_n_len = self.__parse_ca_key(
+            hostkey, self.__hostkey_type, ptr
+        )
+        self.out.d(
+            "KexDH.__parse_ca_key(): CA key type: [%s]; CA key length: %u"
+            % (self.__ca_key_type, self.__ca_n_len)
+        )
+
+        return ptr
+
+    def __parse_ssh_rsa(self, hostkey: bytes, ptr: int) -> int:
+        """
+        Parse a ssh-rsa host key
+        """
+        # The public key exponent.
+        hostkey_e, _, ptr = KexDH.__get_bytes(hostkey, ptr)
+        self.__hostkey_e = int(binascii.hexlify(hostkey_e), 16)  # pylint: disable=unused-private-member
+
+        # Here is the modulus size & actual modulus of the host key public key.
+        hostkey_n, self.__hostkey_n_len, ptr = KexDH.__get_bytes(hostkey, ptr)
+        self.__hostkey_n = int(binascii.hexlify(hostkey_n), 16)  # pylint: disable=unused-private-member
+
+        return ptr
+
+    def __parse_ssh_ed25519(self, hostkey: bytes, ptr: int) -> int:
+        """
+        Parse a ssh-ed25519 host key
+        """
+        # Skip over the actual public key
+        _, _, ptr = KexDH.__get_bytes(hostkey, ptr)
+
+        # ED25519 moduli are fixed at 32 bytes.
+        self.out.d("%s has a fixed host key modulus of 32." % self.__hostkey_type)
+        self.__hostkey_n_len = 32
+
+        return ptr
+
+    def __parse_ssh_ed448(self, hostkey: bytes, ptr: int) -> int:
+        """
+        Parse a ssh-ed448 host key
+        """
+        # Skip over the actual public key
+        _, _, ptr = KexDH.__get_bytes(hostkey, ptr)
+
+        self.out.d("%s has a fixed host key modulus of 57." % self.__hostkey_type)
+        self.__hostkey_n_len = 57
+
+        return ptr
+
+    def __parse_ssh_mldsa44_ed25519(self, hostkey: bytes, ptr: int) -> int:
+        """
+        Parse a ssh-mldsa44-ed25519 host key
+        """
+        # Skip over the actual public key
+        _, _, ptr = KexDH.__get_bytes(hostkey, ptr)
+        self.out.d(f"{self.__hostkey_type} has a fixed host key size of 1371.")
+        self.__hostkey_n_len = 1312 + 32
+
+        return ptr
+
+    def __parse_ssh_ecdsa_sha2_nistp(self, hostkey: bytes, ptr: int) -> int:
+        """
+        Parse a ecdsa-sha2-nistp key
+        """
+        # Get the curve name, this is mentioned in addition to the host key type
+        _, _, ptr = KexDH.__get_bytes(hostkey, ptr)
+        # Get the actual curve point
+        key_n, key_n_len, ptr = KexDH.__get_bytes(hostkey, ptr)
+
+        if key_n[0] == 0x04:
+            # Uncompressed key, containing both X and y
+            # Remove the marker byte and divide by 2
+            self.__hostkey_n_len = (key_n_len - 1) // 2
+        else:
+            self.__hostkey_n_len = key_n_len
+
+        return ptr
 
     # Returns the hostkey type.
     def get_hostkey_type(self) -> str:
