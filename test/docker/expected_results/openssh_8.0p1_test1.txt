@@ -79,6 +79,7 @@
                                             `- [info] available since OpenSSH 2.1.0, Dropbear SSH 0.28
 
 [0;36m# fingerprints[0m
+[0;32m(fin) ecdsa-sha2-nistp256: SHA256:Q6Llm0o4TrcUen4tnT2h4BDf2f+ina6dIJmVH8c40bg[0m
 [0;32m(fin) ssh-ed25519: SHA256:UrnXIVH+7dlw8UqYocl48yUEcKrthGDQG2CPCgp7MxU[0m
 [0;32m(fin) ssh-rsa: SHA256:nsWtdJ9Z67Vrf7OsUzQov7esXhsWAfVppArGh25u244[0m
 

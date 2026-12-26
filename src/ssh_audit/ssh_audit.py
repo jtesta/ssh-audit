@@ -246,15 +246,15 @@ def output_fingerprints(out: OutputBuffer, algs: Algorithms, is_json_output: boo
                     host_key_type = 'ssh-rsa'
 
                 # Skip over certificate host types (or we would return invalid fingerprints), and only add one fingerprint in the RSA family.
-                if '-cert-' not in host_key_type:
+                if ('-cert-' not in host_key_type) and (not host_key_type.endswith('-cert')):
                     fps[host_key_type] = fp
         # Similarly, the host keys can be processed in random order due to Python's order-indifference in dicts.  So we sort this list before printing; this makes automated testing possible.
         fp_types = sorted(fps.keys())
         for fp_type in fp_types:
             fp = fps[fp_type]
 
-            # Don't output any ECDSA or DSS fingerprints unless verbose mode is enabled.
-            if fp_type.startswith("ecdsa-") or (fp_type == "ssh-dss"):
+            # Don't output any DSS fingerprints unless verbose mode is enabled.
+            if fp_type == "ssh-dss":
                 if out.verbose:
                     out.warn('(fin) {}: {} -- [info] this fingerprint type is insecure and should not be relied upon'.format(fp_type, fp.sha256))
                 else:
