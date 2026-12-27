@@ -28,6 +28,18 @@ from typing import Callable, Optional, Union, Any  # noqa: F401
 from ssh_audit.algorithm import Algorithm
 
 
+def _compare_versions(left: str, right: str) -> int:
+    try:
+        left_parts = [int(part) for part in left.split('.')]
+        right_parts = [int(part) for part in right.split('.')]
+    except ValueError:
+        return (left > right) - (left < right)
+    length = max(len(left_parts), len(right_parts))
+    left_parts += [0] * (length - len(left_parts))
+    right_parts += [0] * (length - len(right_parts))
+    return (left_parts > right_parts) - (left_parts < right_parts)
+
+
 class Timeframe:
     def __init__(self) -> None:
         self.__storage: Dict[str, List[Optional[str]]] = {}
@@ -62,8 +74,11 @@ class Timeframe:
             if ssh_product not in self.__storage:
                 self.__storage[ssh_product] = [None] * 4
             prev = self[ssh_product][pos]
-            if (prev is None or (prev < ssh_version and pos % 2 == 0) or (prev > ssh_version and pos % 2 == 1)):
-                self.__storage[ssh_product][pos] = ssh_version
+            if prev is not None:
+                cmp = _compare_versions(ssh_version, prev)
+                if (pos % 2 == 0 and cmp <= 0) or (pos % 2 == 1 and cmp >= 0):
+                    continue
+            self.__storage[ssh_product][pos] = ssh_version
 
     def update(self, versions: List[Optional[str]], for_server: Optional[bool] = None) -> 'Timeframe':
         for_cli = for_server is None or for_server is False
