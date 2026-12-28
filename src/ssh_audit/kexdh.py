@@ -137,7 +137,7 @@ class KexDH:  # pragma: nocover
         elif self.__hostkey_type == 'ssh-ed448':
             self.out.d("%s has a fixed host key modulus of 57." % self.__hostkey_type)
             self.__hostkey_n_len = 57
-        elif self.__hostkey_type == 'ssh-mldsa44-ed25519':
+        elif self.__hostkey_type in ['ssh-mldsa44-ed25519', 'ssh-mldsa44-ed25519@openssh.com']:
             self.out.d(f"{self.__hostkey_type} has a fixed host key size of 1371.")
             self.__hostkey_n_len = 1312 + 32
         else:
