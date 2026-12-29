@@ -121,6 +121,7 @@ class Algorithms:
                 for n, alg_desc in alg_db[alg_type].items():
                     versions = alg_desc[0]
                     empty_version = False
+                    removed_in_target = False
                     if len(versions) == 0 or versions[0] is None:
                         empty_version = True
                     else:
@@ -141,6 +142,24 @@ class Algorithms:
                             break
                         if not matches:
                             continue
+                        # Any non-empty version slot after the first (if present) denotes a version the algorithm was removed in.  If the target's version is at or beyond such a point, the algorithm can no longer be added, and hence must not be recommended as an addition.
+                        if software is not None:
+                            for removal_versions in versions[1:]:
+                                if not removal_versions:
+                                    continue
+                                for v in removal_versions.split(','):
+                                    ssh_prefix, ssh_version, is_cli = Algorithm.get_ssh_version(v)
+                                    if not ssh_version:
+                                        continue
+                                    if ssh_prefix != software.product:
+                                        continue
+                                    if is_cli and for_server:
+                                        continue
+                                    if software.compare_version(ssh_version) >= 0:
+                                        removed_in_target = True
+                                        break
+                                if removed_in_target:
+                                    break
                     adl, faults = len(alg_desc), 0
                     for i in range(1, 3):
                         if not adl > i:
@@ -153,7 +172,7 @@ class Algorithms:
                         if faults > 0 or \
                            (alg_type == 'key' and (n.endswith('-cert') or ('-cert-' in n) or n.startswith('sk-') or n.startswith('webauthn-sk-'))) or \
                            (alg_type == 'kex' and (n.startswith('ext-info-') or n.startswith('kex-strict-'))) or \
-                           empty_version:
+                           empty_version or removed_in_target:
                             continue
                         # Don't ever recommend ssh-mldsa44-ed25519@openssh.com. It only existed in OpenSSH 10.4 and 10.5 before being replaced by ssh-mldsa44-ed25519. Attempts to fix the spaghetti code above failed, as additional bugs kept getting created instead. This is why a community vote was started (in https://github.com/jtesta/ssh-audit/discussions/362) to remove this code entirely. Over time, this feature has had many hard-to-fix bugs and is too difficult to maintain. As for this specific bug, ssh-mldsa44-ed25519@openssh.com was being recommended for addition in OpenSSH 10.6 because it had no warnings, no failures, and apparently there was no code to handle the situation where a non-problematic algorithm was removed (!). Surprising...
                         if n != "ssh-mldsa44-ed25519@openssh.com":
